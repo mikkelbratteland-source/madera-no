@@ -124,7 +124,7 @@ const PRODUCTS = [
   {
     id: 'kubestol',
     orderable: false,
-    name: 'Kubestol',
+    name: 'Kubestol & bord',
     category: 'barn',
     sub: 'Finér · Heltre',
     basePrice: 990,
@@ -132,7 +132,7 @@ const PRODUCTS = [
     image: 'assets/kubestol.webp',
     partsImage: 'assets/byggesett.webp',
     defaultWoodKey: 'finer',
-    description: 'Vendbar stol med to sittehøyder (15 og 21 cm), eller snudd som lite bord.',
+    description: 'Vendbar stol med tilhørende bord.',
     woods: WOODS_FURNITURE,
     specs: [
       ['Mål', '35 × 35 × 35 cm'],
@@ -460,7 +460,7 @@ function renderModalSpecs() {
 function updateModalPrice() {
   const p = currentPrice();
   if (!activeProduct.orderable) {
-    document.getElementById('modalPrice').textContent = `På forespørsel (veiledende fra ${formatNOK(activeProduct.basePrice)})`;
+    document.getElementById('modalPrice').textContent = 'På forespørsel';
   } else if (activeProduct.isFrame) {
     const w = document.getElementById('frameWidth').value || 60;
     const h = document.getElementById('frameHeight').value || 80;
