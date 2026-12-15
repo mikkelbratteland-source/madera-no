@@ -794,8 +794,8 @@ button, input, textarea {
 
 .calc-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 
 .calc-row label {
@@ -804,12 +804,15 @@ button, input, textarea {
   gap: 5px;
   font-size: 12px;
   color: var(--muted);
+  min-width: 0;
 }
 
 .calc-row input {
+  width: 100%;
+  min-width: 0;
   background: var(--white);
   border: 1px solid var(--line);
-  padding: 10px 12px;
+  padding: 10px 10px;
   outline: none;
 }
 

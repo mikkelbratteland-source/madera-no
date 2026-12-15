@@ -206,12 +206,33 @@ function getWoodDelta(product, wood) {
   return wood.delta || 0;
 }
 
+function parseCm(id, fallback) {
+  const el = document.getElementById(id);
+  if (!el) return fallback;
+  const raw = el.value.trim().replace(',', '.');
+  if (!raw) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function formatCm(n) {
+  const rounded = Math.round(n * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', ',');
+}
+
+function getFrameDims() {
+  return {
+    w: parseCm('frameWidth', 60),
+    h: parseCm('frameHeight', 80),
+    d: parseCm('frameDepth', 2)
+  };
+}
+
 function currentPrice() {
   if (!activeProduct || !selectedWood) return 0;
   const deliveryDelta = activeProduct.orderable && selectedDelivery ? selectedDelivery.delta : 0;
   if (activeProduct.isFrame) {
-    const w = document.getElementById('frameWidth').value || 60;
-    const h = document.getElementById('frameHeight').value || 80;
+    const { w, h } = getFrameDims();
     return calcFramePrice(w, h, selectedWood) + deliveryDelta;
   }
   return activeProduct.basePrice + getWoodDelta(activeProduct, selectedWood) + deliveryDelta;
@@ -446,11 +467,13 @@ function renderGalleryTabs() {
 function renderModalSpecs() {
   const rows = [...activeProduct.specs];
   if (activeProduct.isFrame) {
-    const w = Number(document.getElementById('frameWidth').value || 60);
-    const h = Number(document.getElementById('frameHeight').value || 80);
+    const { w, h, d } = getFrameDims();
     const gap = selectedGap || FRAME_GAPS[1];
     const outerAdd = Number((2.0 + gap.cm * 2).toFixed(1));
-    rows.unshift(['Ytre mål', `${(w + outerAdd).toFixed(1)} × ${(h + outerAdd).toFixed(1)} cm`]);
+    rows.unshift(
+      ['Ytre mål', `${formatCm(w + outerAdd)} × ${formatCm(h + outerAdd)} cm`],
+      ['Dybde lerret', `${formatCm(d)} cm`]
+    );
   }
   document.getElementById('modalSpecs').innerHTML = rows.map(([k, v]) => `
     <div><dt>${k}</dt><dd>${v}</dd></div>
@@ -462,9 +485,8 @@ function updateModalPrice() {
   if (!activeProduct.orderable) {
     document.getElementById('modalPrice').textContent = 'På forespørsel';
   } else if (activeProduct.isFrame) {
-    const w = document.getElementById('frameWidth').value || 60;
-    const h = document.getElementById('frameHeight').value || 80;
-    document.getElementById('modalPrice').textContent = `${formatNOK(p)} (${w} × ${h} cm)`;
+    const { w, h, d } = getFrameDims();
+    document.getElementById('modalPrice').textContent = `${formatNOK(p)} (${formatCm(w)} × ${formatCm(h)} × ${formatCm(d)} cm)`;
     renderModalSpecs();
   } else {
     document.getElementById('modalPrice').textContent = formatNOK(p);
@@ -589,18 +611,18 @@ function closeModal() {
 
 document.getElementById('frameWidth').addEventListener('input', updateModalPrice);
 document.getElementById('frameHeight').addEventListener('input', updateModalPrice);
+document.getElementById('frameDepth').addEventListener('input', updateModalPrice);
 document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
 modalEl.addEventListener('click', e => { if (e.target === modalEl) closeModal(); });
 document.getElementById('openFrameCalcBtn').addEventListener('click', () => openModal('sveveramme'));
 document.getElementById('frameShipContactBtn').addEventListener('click', () => {
   const woodName = selectedWood ? selectedWood.name.toLowerCase() : '';
   const prod = activeProduct;
-  const w = document.getElementById('frameWidth').value || 60;
-  const h = document.getElementById('frameHeight').value || 80;
+  const { w, h, d } = getFrameDims();
   closeModal();
   const textarea = document.querySelector('#inquiryForm textarea[name="message"]');
   if (prod && prod.isFrame) {
-    textarea.value = `Forespørsel om levering av sveveramme (${w} × ${h} cm, ${woodName}, ${selectedGap.label} skyggefuge): `;
+    textarea.value = `Forespørsel om levering av sveveramme (${formatCm(w)} × ${formatCm(h)} × ${formatCm(d)} cm, ${woodName}, ${selectedGap.label} skyggefuge): `;
   } else if (prod) {
     textarea.value = `Forespørsel om levering av ${prod.name} (${woodName}): `;
   }
@@ -737,9 +759,8 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
   const { src } = getWoodImage(activeProduct, selectedWood);
   let meta = `${selectedWood.name} · ${selectedDelivery.label}`;
   if (activeProduct.isFrame) {
-    const w = document.getElementById('frameWidth').value || 60;
-    const h = document.getElementById('frameHeight').value || 80;
-    meta = `${selectedWood.name} · ${w}×${h} cm · ${selectedGap.label} skyggefuge · ${selectedDelivery.label}`;
+    const { w, h, d } = getFrameDims();
+    meta = `${selectedWood.name} · ${formatCm(w)}×${formatCm(h)}×${formatCm(d)} cm · ${selectedGap.label} skyggefuge · ${selectedDelivery.label}`;
   }
   cart.push({ name: activeProduct.name, image: src, price, meta });
   renderCart();
