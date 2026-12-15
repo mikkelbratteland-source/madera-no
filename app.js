@@ -24,8 +24,7 @@ const FRAME_GAPS = [
 ];
 
 const DELIVERY_FURNITURE = [
-  { key: 'oslo', label: 'Hentes i Oslo', sub: 'Ferdig montert', delta: 0 },
-  { key: 'sending', label: 'Sending', sub: 'Flatpakket · +190 kr', delta: 190 }
+  { key: 'oslo', label: 'Hentes i Oslo', sub: 'Ferdig montert', delta: 0 }
 ];
 
 const DELIVERY_FRAME = [
@@ -490,7 +489,7 @@ function openModal(id) {
   descEl.hidden = !p.description;
   document.getElementById('frameCalcBox').hidden = !p.isFrame;
   document.getElementById('deliveryBox').hidden = !p.orderable;
-  document.getElementById('frameShipNote').hidden = !p.isFrame;
+  document.getElementById('frameShipNote').hidden = !p.orderable;
   document.getElementById('modalInquiryNote').hidden = p.orderable;
   document.getElementById('modalAddCartBtn').textContent = p.orderable ? 'Legg i handlekurv' : 'Send forespørsel';
 
@@ -592,12 +591,17 @@ document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
 modalEl.addEventListener('click', e => { if (e.target === modalEl) closeModal(); });
 document.getElementById('openFrameCalcBtn').addEventListener('click', () => openModal('sveveramme'));
 document.getElementById('frameShipContactBtn').addEventListener('click', () => {
+  const woodName = selectedWood ? selectedWood.name.toLowerCase() : '';
+  const prod = activeProduct;
   const w = document.getElementById('frameWidth').value || 60;
   const h = document.getElementById('frameHeight').value || 80;
-  const woodName = selectedWood ? selectedWood.name.toLowerCase() : 'eik';
   closeModal();
   const textarea = document.querySelector('#inquiryForm textarea[name="message"]');
-  textarea.value = `Forespørsel om sending av sveveramme (${w} × ${h} cm, ${woodName}, ${selectedGap.label} skyggefuge): `;
+  if (prod && prod.isFrame) {
+    textarea.value = `Forespørsel om levering av sveveramme (${w} × ${h} cm, ${woodName}, ${selectedGap.label} skyggefuge): `;
+  } else if (prod) {
+    textarea.value = `Forespørsel om levering av ${prod.name} (${woodName}): `;
+  }
   document.getElementById('etter-mal').scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => textarea.focus(), 450);
 });
