@@ -60,7 +60,8 @@ const PRODUCTS = [
     name: 'Gyngehesten Bernie',
     category: 'barn',
     sub: 'Finér · Heltre',
-    basePrice: 1690,
+    basePrice: 990,
+    woodDeltas: { furu: 300, eik: 1000 },
     image: 'assets/gyngehest.webp',
     woodImages: {
       'furu': 'assets/gyngehest-furu.webp',
