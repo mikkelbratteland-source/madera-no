@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>MADERA — Møbelsnekkeri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-row">
+      <a href="#top" class="wordmark-stack">
+        <span class="wordmark">MADERA</span>
+        <span class="wordmark-sub">MØBELSNEKKERI</span>
+      </a>
+
+      <nav class="nav" aria-label="Meny">
+        <a href="#kolleksjon" data-filter-link="barn">Barn</a>
+        <a href="#kolleksjon" data-filter-link="hjemmet">Hjem</a>
+        <a href="#byggesett">Levering</a>
+        <a href="#om-madera">Om oss</a>
+        <a href="#etter-mal">Kontakt</a>
+      </nav>
+
+      <button class="cart-btn" id="cartOpenBtn" type="button" hidden>
+        Handlekurv (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Slow, elegant full-bleed portfolio carousel -->
+    <section class="hero" id="heroCarousel" aria-label="Utvalgte produkter">
+      <div class="hero-slides" id="heroSlides"></div>
+      <div class="hero-scrim"></div>
+      <div class="wrap hero-overlay">
+        <div class="hero-meta">
+          <h1 id="heroTitle">KJØKKENHJELPEREN LOTTA</h1>
+          <button class="hero-link" type="button" id="heroOpenProduct">Se produkt</button>
+        </div>
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Velg bilde"></div>
+      </div>
+    </section>
+
+    <!-- Dual full-bleed category banners right below carousel -->
+    <section class="dual-banners">
+      <a href="#kolleksjon" class="banner" data-filter-link="barn">
+        <img src="assets/gyngehest.webp" alt="Møbler og leker til barn" />
+        <div class="banner-scrim"></div>
+        <div class="banner-text">
+          <h2>BARN</h2>
+          <span>Se utvalget</span>
+        </div>
+      </a>
+
+      <a href="#kolleksjon" class="banner" data-filter-link="hjemmet">
+        <img src="assets/sveveramme.webp" alt="Sveverammer og interiør til hjemmet" />
+        <div class="banner-scrim"></div>
+        <div class="banner-text">
+          <h2>HJEM</h2>
+          <span>Se utvalget</span>
+        </div>
+      </a>
+    </section>
+
+    <!-- Henting & Byggesett editorial block -->
+    <section class="section section-tinted" id="byggesett">
+      <div class="wrap editorial-row">
+        <div class="editorial-media">
+          <img src="assets/byggesett.webp" alt="Flatpakket byggesett med treplugger og unbrakonøkkel" />
+        </div>
+        <div class="editorial-copy">
+          <h2 class="section-title">HENTING &amp; BYGGESETT</h2>
+          <p>
+            Standard er ferdig montert, henting i Oslo. Ved sending pakkes møbelet flatt med alt du behøver for montering.
+          </p>
+          <p class="muted">
+            Furukryssfinér, heltre furu eller eik.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Om Madera Møbelsnekkeri -->
+    <section class="section" id="om-madera">
+      <div class="wrap about-row">
+        <h2 class="section-title">OM MADERA</h2>
+        <div class="about-copy">
+          <p>
+            Nyoppstartet, familiedrevet hobbysnekkeri i Oslo. Fokus på kvalitet og varighet.
+          </p>
+          <p class="muted">
+            Madera betyr treverk på spansk — materialet som står i sentrum for alt vi lager. Vi bygger barnemøbler og sveverammer i små serier, laget for å tåle daglig bruk over mange år.
+          </p>
+          <a href="#etter-mal" class="inline-btn about-cta">Ta kontakt</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Etter mål / Kontakt -->
+    <section class="section section-tinted" id="etter-mal">
+      <div class="wrap contact-row">
+        <div class="contact-copy">
+          <h2 class="section-title">ETTER MÅL</h2>
+          <p>
+            Sveverammer og møbler lages etter oppgitte mål. Produksjonstid 5–10 virkedager.
+          </p>
+          <button class="inline-btn" type="button" id="openFrameCalcBtn">Beregn pris på sveveramme</button>
+        </div>
+
+        <form class="form" id="inquiryForm">
+          <div class="form-two">
+            <input type="text" name="name" placeholder="Navn" required />
+            <input type="email" name="email" placeholder="E-post" required />
+          </div>
+          <textarea name="message" rows="3" placeholder="Mål, treslag eller forespørsel" required></textarea>
+          <button type="submit" class="btn-solid">Send forespørsel</button>
+          <p class="form-note" id="formFeedback" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Full Collection Grid at the bottom -->
+    <section class="section" id="kolleksjon">
+      <div class="wrap">
+        <div class="bar-head">
+          <h2 class="section-title">ALLE PRODUKTER</h2>
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-filter="alle" role="tab" aria-selected="true">Alle</button>
+            <button class="tab" data-filter="barn" role="tab" aria-selected="false">Barn</button>
+            <button class="tab" data-filter="hjemmet" role="tab" aria-selected="false">Hjem</button>
+          </div>
+        </div>
+
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <div class="wordmark-stack">
+        <span class="wordmark-sm">MADERA</span>
+        <span class="wordmark-sub">MØBELSNEKKERI</span>
+      </div>
+      <div class="footer-nav">
+        <a href="#kolleksjon" data-filter-link="barn">Barn</a>
+        <a href="#kolleksjon" data-filter-link="hjemmet">Hjem</a>
+        <a href="#byggesett">Levering</a>
+        <a href="#om-madera">Om oss</a>
+        <a href="#etter-mal">Kontakt</a>
+      </div>
+      <span class="footer-copy">Oslo · © 2026</span>
+    </div>
+  </footer>
+
+  <!-- Product Modal -->
+  <div class="overlay" id="productModal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-x" id="modalCloseBtn" aria-label="Lukk">&times;</button>
+      <div class="sheet-grid">
+        <div class="sheet-media-col">
+          <div class="sheet-stage" id="modalStage">
+            <img id="modalImg" src="" alt="" />
+            <div id="modalBlueprint" class="blueprint-stage" hidden></div>
+          </div>
+          <div class="gallery-bar" id="modalGalleryBar"></div>
+        </div>
+        <div class="sheet-body">
+          <h2 id="modalTitle"></h2>
+          <div class="sheet-price" id="modalPrice"></div>
+          <p class="sheet-desc" id="modalDesc"></p>
+
+          <div class="field-block">
+            <div class="field-label">Materiale</div>
+            <div class="wood-groups" id="modalWoods"></div>
+          </div>
+
+          <div class="field-block" id="frameCalcBox" hidden>
+            <div class="field-label">Mål på lerret (cm)</div>
+            <div class="calc-row">
+              <label>
+                <span>Bredde</span>
+                <input type="number" id="frameWidth" value="60" min="20" max="180" />
+              </label>
+              <label>
+                <span>Høyde</span>
+                <input type="number" id="frameHeight" value="80" min="20" max="180" />
+              </label>
+            </div>
+            <div class="field-label field-label-spaced">Skyggefuge — <span id="selectedGapLabel">0,5 cm</span></div>
+            <div class="option-grid" id="modalGaps"></div>
+          </div>
+
+          <div class="field-block" id="deliveryBox" hidden>
+            <div class="field-label">Levering</div>
+            <div class="delivery-options" id="modalDelivery"></div>
+            <p class="frame-ship-note" id="frameShipNote" hidden>
+              Bilderammer sendes ikke som standard. <button type="button" class="text-link" id="frameShipContactBtn">Ta kontakt</button> hvis den skal sendes.
+            </p>
+          </div>
+
+          <p class="inquiry-note" id="modalInquiryNote" hidden>
+            Lages på forespørsel — ta kontakt for pris og leveringstid.
+          </p>
+
+          <dl class="specs" id="modalSpecs"></dl>
+
+          <button class="btn-solid btn-block" id="modalAddCartBtn" type="button">Legg i handlekurv</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="overlay" id="cartDrawer" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Handlekurv">
+      <div class="drawer-head">
+        <span>HANDLEKURV</span>
+        <button class="close-x" id="cartCloseBtn" aria-label="Lukk">&times;</button>
+      </div>
+      <div class="drawer-list" id="cartItems"></div>
+      <div class="drawer-foot">
+        <div class="drawer-sum">
+          <span>Totalt</span>
+          <span id="cartTotal">0 kr</span>
+        </div>
+        <button class="btn-solid btn-block" id="checkoutBtn" type="button">Gå til kasse</button>
+        <p class="form-note" id="checkoutMsg"></p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
