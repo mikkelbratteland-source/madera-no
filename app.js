@@ -38,7 +38,8 @@ const PRODUCTS = [
     name: 'Kjøkkenhjelperen Lotta',
     category: 'barn',
     sub: 'Finér · Heltre',
-    basePrice: 1990,
+    basePrice: 1490,
+    woodDeltas: { furu: 300, eik: 1000 },
     image: 'assets/kjokkenhjelper.webp',
     woodImages: {
       'furu': 'assets/kjokkenhjelper-furu.webp',
