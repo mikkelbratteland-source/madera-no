@@ -52,8 +52,7 @@ const PRODUCTS = [
     woods: WOODS_FURNITURE,
     specs: [
       ['Mål (B×D×H)', '42 × 44 × 90 cm'],
-      ['Standard', 'Ferdig montert, hentes i Oslo'],
-      ['Sending', 'Flatpakket, ca. 10 min montering']
+      ['Levering', 'Ferdig montert, hentes i Oslo']
     ]
   },
   {
@@ -75,8 +74,7 @@ const PRODUCTS = [
     woods: WOODS_FURNITURE,
     specs: [
       ['Mål (L×B×H)', '88 × 32 × 54 cm'],
-      ['Standard', 'Ferdig montert, hentes i Oslo'],
-      ['Sending', 'Flatpakket, ca. 15 min montering']
+      ['Levering', 'Ferdig montert, hentes i Oslo']
     ]
   },
   {
