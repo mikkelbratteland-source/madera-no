@@ -825,14 +825,36 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
 
 const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbysl-AO2Nbnp7480FyIpJb_uYSOCTQ9lGz3p1DS_tA3vbrz37pzXFpl04s1k7uYFOhEVg/exec';
 
+function makeClientOrderId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = 'MAD-';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
 async function sendToSheet(payload) {
-  const res = await fetch(ORDER_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
+  const reqId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const body = JSON.stringify({ ...payload, reqId });
+  try {
+    const res = await fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body,
+      redirect: 'follow'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (err) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw err;
+    // Fallback for iOS/in-app browsers that block reading Google Apps Script's 302 redirect response
+    await fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body
+    });
+    return { ok: true, orderId: payload.orderId || '' };
+  }
 }
 
 document.getElementById('checkoutForm').addEventListener('submit', async e => {
@@ -861,8 +883,10 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   msgEl.textContent = '';
 
   try {
+    const orderId = makeClientOrderId();
     const res = await sendToSheet({
       type: 'bestilling',
+      orderId,
       name,
       email,
       phone,
