@@ -768,12 +768,12 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
   openCart();
 });
 
-const ORDER_ENDPOINT = 'https://formsubmit.co/ajax/mikkelbratteland@gmail.com';
+const ORDER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbysl-AO2Nbnp7480FyIpJb_uYSOCTQ9lGz3p1DS_tA3vbrz37pzXFpl04s1k7uYFOhEVg/exec';
 
-async function sendToFormSubmit(payload) {
+async function sendToSheet(payload) {
   const res = await fetch(ORDER_ENDPOINT, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -801,23 +801,21 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   msgEl.textContent = '';
 
   try {
-    await sendToFormSubmit({
-      _subject: `Ny bestilling fra madera.no — ${name}`,
-      _template: 'table',
-      _captcha: 'false',
-      Navn: name,
-      'E-post': email,
-      Telefon: phone,
-      Bestilling: lines,
-      Totalt: formatNOK(total),
-      Kommentar: note || 'Ingen'
+    await sendToSheet({
+      type: 'bestilling',
+      name,
+      email,
+      phone,
+      items: lines,
+      total: formatNOK(total),
+      note
     });
     cart = [];
     renderCart();
     e.target.reset();
     msgEl.textContent = 'Takk for bestillingen! Vi bekrefter leveringstid på e-post.';
   } catch (err) {
-    msgEl.textContent = 'Kunne ikke sende akkurat nå — send gjerne til mikkelbratteland@gmail.com.';
+    msgEl.textContent = 'Kunne ikke sende akkurat nå — prøv igjen om litt.';
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send bestilling';
@@ -838,18 +836,16 @@ document.getElementById('inquiryForm').addEventListener('submit', async e => {
   fb.textContent = '';
 
   try {
-    await sendToFormSubmit({
-      _subject: `Forespørsel fra madera.no — ${name}`,
-      _template: 'table',
-      _captcha: 'false',
-      Navn: name,
-      'E-post': email,
-      Melding: message
+    await sendToSheet({
+      type: 'foresporsel',
+      name,
+      email,
+      message
     });
     e.target.reset();
     fb.textContent = 'Takk! Forespørselen er sendt.';
   } catch (err) {
-    fb.textContent = 'Kunne ikke sende akkurat nå — send gjerne til mikkelbratteland@gmail.com.';
+    fb.textContent = 'Kunne ikke sende akkurat nå — prøv igjen om litt.';
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send forespørsel';
