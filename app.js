@@ -480,13 +480,55 @@ function renderModalSpecs() {
   `).join('');
 }
 
+function validateFrameDims() {
+  if (!activeProduct || !activeProduct.isFrame) return null;
+  const rawW = (document.getElementById('frameWidth').value || '').trim().replace(',', '.');
+  const rawH = (document.getElementById('frameHeight').value || '').trim().replace(',', '.');
+  const rawD = (document.getElementById('frameDepth').value || '').trim().replace(',', '.');
+  const checks = [
+    { raw: rawW, label: 'Bredde', min: 15, max: 250 },
+    { raw: rawH, label: 'Høyde', min: 15, max: 250 },
+    { raw: rawD, label: 'Dybde', min: 1, max: 12 }
+  ];
+  for (const c of checks) {
+    if (!c.raw) continue;
+    const n = Number(c.raw);
+    if (!Number.isFinite(n) || n <= 0) {
+      return `${c.label} må være et gyldig tall i cm.`;
+    }
+    if (n < c.min) {
+      return `${c.label} under ${c.min} cm lages på forespørsel — ta kontakt.`;
+    }
+    if (n > c.max) {
+      return `${c.label} over ${c.max} cm lages på forespørsel — ta kontakt for pris.`;
+    }
+  }
+  return null;
+}
+
 function updateModalPrice() {
   const p = currentPrice();
+  const dimWarnEl = document.getElementById('frameDimWarn');
+  const cartWarnEl = document.getElementById('modalCartWarn');
+  const addBtn = document.getElementById('modalAddCartBtn');
+  if (cartWarnEl) { cartWarnEl.hidden = true; cartWarnEl.textContent = ''; }
+
+  const dimErr = validateFrameDims();
+  if (dimWarnEl) {
+    dimWarnEl.hidden = !dimErr;
+    dimWarnEl.textContent = dimErr || '';
+  }
+  if (addBtn) {
+    addBtn.disabled = Boolean(activeProduct.orderable && dimErr);
+  }
+
   if (!activeProduct.orderable) {
     document.getElementById('modalPrice').textContent = 'På forespørsel';
   } else if (activeProduct.isFrame) {
     const { w, h, d } = getFrameDims();
-    document.getElementById('modalPrice').textContent = `${formatNOK(p)} (${formatCm(w)} × ${formatCm(h)} × ${formatCm(d)} cm)`;
+    document.getElementById('modalPrice').textContent = dimErr
+      ? 'På forespørsel'
+      : `${formatNOK(p)} (${formatCm(w)} × ${formatCm(h)} × ${formatCm(d)} cm)`;
     renderModalSpecs();
   } else {
     document.getElementById('modalPrice').textContent = formatNOK(p);
@@ -755,6 +797,19 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
     setTimeout(() => textarea.focus(), 450);
     return;
   }
+  const dimErr = validateFrameDims();
+  if (dimErr) return;
+
+  const sameCount = cart.filter(x => x.productId === activeProduct.id).length;
+  const cartWarnEl = document.getElementById('modalCartWarn');
+  if (sameCount >= 5) {
+    if (cartWarnEl) {
+      cartWarnEl.textContent = `Maks 5 stk av ${activeProduct.name} per nettbestilling — ta kontakt for større bestillinger.`;
+      cartWarnEl.hidden = false;
+    }
+    return;
+  }
+
   const price = currentPrice();
   const { src } = getWoodImage(activeProduct, selectedWood);
   let meta = `${selectedWood.name} · ${selectedDelivery.label}`;
@@ -762,7 +817,7 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
     const { w, h, d } = getFrameDims();
     meta = `${selectedWood.name} · ${formatCm(w)}×${formatCm(h)}×${formatCm(d)} cm · ${selectedGap.label} skyggefuge · ${selectedDelivery.label}`;
   }
-  cart.push({ name: activeProduct.name, image: src, price, meta });
+  cart.push({ productId: activeProduct.id, name: activeProduct.name, image: src, price, meta });
   renderCart();
   closeModal();
   openCart();
@@ -793,6 +848,11 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   const email = (fd.get('email') || '').toString().trim();
   const phone = (fd.get('phone') || '').toString().trim();
   const note = (fd.get('note') || '').toString().trim();
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (phoneDigits.length < 8) {
+    msgEl.textContent = 'Skriv inn et gyldig telefonnummer (minst 8 siffer).';
+    return;
+  }
   const total = cart.reduce((s, x) => s + x.price, 0);
   const lines = cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.meta}) — ${formatNOK(item.price)}`).join('\n');
 

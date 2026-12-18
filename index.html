@@ -263,6 +263,7 @@
                 <input type="text" inputmode="decimal" id="frameDepth" placeholder="2" />
               </label>
             </div>
+            <p class="field-warn" id="frameDimWarn" role="alert" hidden></p>
             <div class="field-label field-label-spaced">Skyggefuge — <span id="selectedGapLabel">0,5 cm</span></div>
             <div class="option-grid" id="modalGaps"></div>
           </div>
@@ -281,6 +282,7 @@
 
           <dl class="specs" id="modalSpecs"></dl>
 
+          <p class="field-warn" id="modalCartWarn" role="alert" hidden></p>
           <button class="btn-solid btn-block" id="modalAddCartBtn" type="button">Legg i handlekurv</button>
         </div>
       </div>
@@ -305,8 +307,12 @@
           <input type="email" name="email" placeholder="E-post" required />
           <input type="tel" name="phone" placeholder="Telefon (Vipps)" required />
           <input type="text" name="note" placeholder="Kommentar (valgfritt)" />
+          <label class="checkout-check">
+            <input type="checkbox" name="binding" required />
+            <span>Jeg forstår at bestillingen er bindende (håndlaget på bestilling).</span>
+          </label>
           <button class="btn-solid btn-block" id="checkoutBtn" type="submit">Send bestilling</button>
-          <p class="checkout-hint">Betaling via Vipps ved henting i Oslo. Du får bekreftelse på e-post.</p>
+          <p class="checkout-hint">Betaling via Vipps ved henting i Oslo. Bestillingen er bindende.</p>
           <p class="form-note" id="checkoutMsg" role="status"></p>
         </form>
       </div>

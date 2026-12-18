@@ -1097,6 +1097,34 @@ button, input, textarea {
   line-height: 1.5;
 }
 
+.field-warn {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8b3a1a;
+  background: #fdf2ec;
+  border: 1px solid #ecc9b7;
+}
+
+.checkout-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 4px 0 2px;
+  cursor: pointer;
+}
+
+.checkout-check input {
+  width: auto;
+  margin-top: 2px;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
 .text-link {
   background: none;
   border: none;
