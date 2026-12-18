@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MADERA Ordre" />
+  <meta name="theme-color" content="#f7f5f0" />
+  <title>MADERA — Ordreoversikt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --ink: #1e1c1a;
+      --muted: #6e675f;
+      --line: #e6e1d8;
+      --soft: #efeae1;
+      --ny-bg: #fef3e2;
+      --ny-ink: #9a5b08;
+      --bygges-bg: #e8f0fa;
+      --bygges-ink: #1f5396;
+      --klar-bg: #e6f4ea;
+      --klar-ink: #1e6b38;
+      --hentet-bg: #eeece8;
+      --hentet-ink: #57524c;
+      --avbrutt-bg: #fbeaea;
+      --avbrutt-ink: #9e2a2b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: max(32px, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:active { background: var(--soft); }
+
+    /* Login screen */
+    .login-card {
+      max-width: 360px;
+      margin: 80px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .login-card h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      margin: 0 0 6px;
+    }
+
+    .login-card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      margin-bottom: 12px;
+      outline: none;
+      text-align: center;
+    }
+
+    .login-card input:focus { border-color: var(--ink); background: var(--surface); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .login-err {
+      color: var(--avbrutt-ink);
+      font-size: 12px;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    /* KPI Strip */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 16px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 12px 10px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .kpi-val.highlight { color: var(--ny-ink); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .tab-count {
+      background: var(--soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tab.active .tab-count { background: var(--ink); color: var(--bg); }
+
+    /* Filter pills */
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Order / Inquiry Cards */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      transition: opacity 0.15s ease;
+    }
+
+    .card.saving { opacity: 0.6; pointer-events: none; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .customer-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 2px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .price {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-ny { background: var(--ny-bg); color: var(--ny-ink); }
+    .badge-bygges { background: var(--bygges-bg); color: var(--bygges-ink); }
+    .badge-klar, .badge-besvart { background: var(--klar-bg); color: var(--klar-ink); }
+    .badge-hentet, .badge-arkivert { background: var(--hentet-bg); color: var(--hentet-ink); }
+    .badge-avbrutt { background: var(--avbrutt-bg); color: var(--avbrutt-ink); }
+
+    .items-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      white-space: pre-line;
+      color: var(--ink);
+    }
+
+    .note-box {
+      font-size: 13px;
+      color: var(--muted);
+      border-left: 2px solid var(--line);
+      padding-left: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .contact-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .chip-btn:active { background: var(--soft); }
+    .chip-btn.danger { color: var(--avbrutt-ink); border-color: #f0d2d2; }
+
+    .status-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.2s ease;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar hidden" id="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-name">MADERA</span>
+        <span class="brand-tag">Ordre</span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-btn" id="refreshBtn" type="button">Oppdater</button>
+        <a class="icon-btn" href="https://docs.google.com/spreadsheets/d/1LllumYvZHSru-vNpNSh4wBA74872Jp7rpwhykH7btbc/edit" target="_blank" rel="noopener">Ark</a>
+        <button class="icon-btn" id="logoutBtn" type="button" title="Logg ut">Ut</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Login -->
+    <section class="login-card hidden" id="loginView">
+      <h1>MADERA</h1>
+      <p>Ordreoversikt — skriv inn tilgangskode</p>
+      <form id="loginForm">
+        <input type="password" id="keyInput" placeholder="Tilgangskode" autocomplete="current-password" required />
+        <button class="btn-primary" type="submit" id="loginBtn">Åpne dashboard</button>
+        <div class="login-err" id="loginErr"></div>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="hidden" id="dashView">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Nye</div>
+          <div class="kpi-val" id="kpiNew">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Aktive</div>
+          <div class="kpi-val" id="kpiActive">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Omsetning</div>
+          <div class="kpi-val" id="kpiRev">0 kr</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="orders" type="button">
+          Bestillinger <span class="tab-count" id="countOrders">0</span>
+        </button>
+        <button class="tab" data-tab="inquiries" type="button">
+          Forespørsler <span class="tab-count" id="countInquiries">0</span>
+        </button>
+      </div>
+
+      <div class="filters" id="filterBar"></div>
+      <div class="list" id="listEl"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbysl-AO2Nbnp7480FyIpJb_uYSOCTQ9lGz3p1DS_tA3vbrz37pzXFpl04s1k7uYFOhEVg/exec';
+    const STORAGE_KEY = 'madera_admin_key';
+
+    const ORDER_STATUSES = ['Ny', 'Bygges', 'Klar', 'Hentet', 'Avbrutt'];
+    const INQUIRY_STATUSES = ['Ny', 'Besvart', 'Arkivert'];
+
+    let state = {
+      key: '',
+      tab: 'orders',
+      filter: 'Alle',
+      orders: [],
+      inquiries: []
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function parseNOK(str) {
+      const digits = String(str || '').replace(/[^\d]/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatNOK(n) {
+      return n.toLocaleString('nb-NO') + ' kr';
+    }
+
+    function badgeClass(status) {
+      const s = String(status || 'Ny').toLowerCase();
+      if (s === 'ny') return 'badge-ny';
+      if (s === 'bygges') return 'badge-bygges';
+      if (s === 'klar') return 'badge-klar';
+      if (s === 'besvart') return 'badge-besvart';
+      if (s === 'hentet') return 'badge-hentet';
+      if (s === 'arkivert') return 'badge-arkivert';
+      if (s === 'avbrutt') return 'badge-avbrutt';
+      return 'badge-hentet';
+    }
+
+    async function loadData(key, silent) {
+      const btn = $('refreshBtn');
+      if (btn) btn.textContent = 'Laster...';
+      try {
+        const res = await fetch(ENDPOINT + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error('unauthorized');
+        }
+        state.key = key;
+        state.orders = json.orders || [];
+        state.inquiries = json.inquiries || [];
+        localStorage.setItem(STORAGE_KEY, key);
+        $('loginView').classList.add('hidden');
+        $('topbar').classList.remove('hidden');
+        $('dashView').classList.remove('hidden');
+        render();
+        if (!silent) toast('Oppdatert');
+        return true;
+      } catch (err) {
+        if (err.message === 'unauthorized') {
+          localStorage.removeItem(STORAGE_KEY);
+          showLogin('Feil tilgangskode');
+        } else {
+          toast('Kunne ikke hente data');
+        }
+        return false;
+      } finally {
+        if (btn) btn.textContent = 'Oppdater';
+      }
+    }
+
+    function showLogin(errMsg) {
+      $('topbar').classList.add('hidden');
+      $('dashView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('loginErr').textContent = errMsg || '';
+    }
+
+    async function updateStatus(sheet, row, status, cardEl) {
+      cardEl.classList.add('saving');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'updateStatus', key: state.key, sheet, row, status })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error();
+        const arr = sheet === 'orders' ? state.orders : state.inquiries;
+        const item = arr.find(x => x.row === row);
+        if (item) item.status = status;
+        render();
+        toast('Status satt til ' + status);
+      } catch {
+        toast('Kunne ikke oppdatere status');
+        cardEl.classList.remove('saving');
+      }
+    }
+
+    async function deleteItem(sheet, row, name, cardEl) {
+      if (!confirm('Slette "' + (name || 'denne raden') + '" permanent?')) return;
+      cardEl.classList.add('saving');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'deleteRow', key: state.key, sheet, row })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error();
+        await loadData(state.key, true);
+        toast('Slettet');
+      } catch {
+        toast('Kunne ikke slette');
+        cardEl.classList.remove('saving');
+      }
+    }
+
+    function render() {
+      const newCount = state.orders.filter(o => (o.status || 'Ny') === 'Ny').length;
+      const activeCount = state.orders.filter(o => ['Bygges', 'Klar'].includes(o.status)).length;
+      const revenue = state.orders
+        .filter(o => o.status !== 'Avbrutt')
+        .reduce((sum, o) => sum + parseNOK(o.total), 0);
+
+      $('kpiNew').textContent = String(newCount);
+      $('kpiNew').classList.toggle('highlight', newCount > 0);
+      $('kpiActive').textContent = String(activeCount);
+      $('kpiRev').textContent = formatNOK(revenue);
+      $('countOrders').textContent = String(state.orders.length);
+      $('countInquiries').textContent = String(state.inquiries.length);
+
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === state.tab);
+      });
+
+      const statuses = state.tab === 'orders' ? ORDER_STATUSES : INQUIRY_STATUSES;
+      const filters = ['Alle', ...statuses];
+      if (!filters.includes(state.filter)) state.filter = 'Alle';
+
+      $('filterBar').innerHTML = filters.map(f =>
+        `<button class="pill ${f === state.filter ? 'active' : ''}" data-filter="${esc(f)}" type="button">${esc(f)}</button>`
+      ).join('');
+
+      const items = (state.tab === 'orders' ? state.orders : state.inquiries)
+        .filter(x => state.filter === 'Alle' || (x.status || 'Ny') === state.filter);
+
+      if (!items.length) {
+        $('listEl').innerHTML = `<div class="empty">Ingen ${state.tab === 'orders' ? 'bestillinger' : 'forespørsler'}${state.filter !== 'Alle' ? ' med status «' + esc(state.filter) + '»' : ''} ennå.</div>`;
+        return;
+      }
+
+      if (state.tab === 'orders') {
+        $('listEl').innerHTML = items.map(o => {
+          const st = o.status || 'Ny';
+          const tel = (o.phone || '').replace(/\s+/g, '');
+          const opts = ORDER_STATUSES.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s}</option>`).join('');
+          return `
+            <article class="card" data-sheet="orders" data-row="${o.row}" data-name="${esc(o.name)}">
+              <div class="card-head">
+                <div>
+                  <h2 class="customer-name">${esc(o.name || 'Ukjent')}</h2>
+                  <div class="meta-row">
+                    <span class="badge ${badgeClass(st)}">${esc(st)}</span>
+                    <span>${esc(o.date)}</span>
+                  </div>
+                </div>
+                <div class="price">${esc(o.total || '—')}</div>
+              </div>
+              <div class="items-box">${esc(o.items)}</div>
+              ${o.note ? `<div class="note-box">${esc(o.note)}</div>` : ''}
+              <div class="card-controls">
+                <div class="contact-btns">
+                  ${tel ? `<a class="chip-btn" href="tel:${esc(tel)}">Ring ${esc(o.phone)}</a>` : ''}
+                  ${tel ? `<a class="chip-btn" href="sms:${esc(tel)}">SMS</a>` : ''}
+                  ${o.email ? `<a class="chip-btn" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Bekreftelse på bestilling — MADERA')}">E-post</a>` : ''}
+                  <button class="chip-btn danger" data-action="delete" type="button">Slett</button>
+                </div>
+                <select class="status-select" aria-label="Status">${opts}</select>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        $('listEl').innerHTML = items.map(q => {
+          const st = q.status || 'Ny';
+          const opts = INQUIRY_STATUSES.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s}</option>`).join('');
+          return `
+            <article class="card" data-sheet="inquiries" data-row="${q.row}" data-name="${esc(q.name)}">
+              <div class="card-head">
+                <div>
+                  <h2 class="customer-name">${esc(q.name || 'Ukjent')}</h2>
+                  <div class="meta-row">
+                    <span class="badge ${badgeClass(st)}">${esc(st)}</span>
+                    <span>${esc(q.date)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="items-box">${esc(q.message)}</div>
+              <div class="card-controls">
+                <div class="contact-btns">
+                  ${q.email ? `<a class="chip-btn" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Svar på forespørsel — MADERA')}">Svar (${esc(q.email)})</a>` : ''}
+                  <button class="chip-btn danger" data-action="delete" type="button">Slett</button>
+                </div>
+                <select class="status-select" aria-label="Status">${opts}</select>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    // Events
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('loginErr').textContent = '';
+      $('loginBtn').textContent = 'Sjekker...';
+      await loadData($('keyInput').value.trim(), true);
+      $('loginBtn').textContent = 'Åpne dashboard';
+    });
+
+    $('refreshBtn').addEventListener('click', () => loadData(state.key, false));
+
+    $('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state.key = '';
+      $('keyInput').value = '';
+      showLogin('');
+    });
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        state.filter = 'Alle';
+        render();
+      });
+    });
+
+    $('filterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      render();
+    });
+
+    $('listEl').addEventListener('change', e => {
+      const sel = e.target.closest('.status-select');
+      if (!sel) return;
+      const card = sel.closest('.card');
+      updateStatus(card.dataset.sheet, Number(card.dataset.row), sel.value, card);
+    });
+
+    $('listEl').addEventListener('click', e => {
+      const del = e.target.closest('[data-action="delete"]');
+      if (!del) return;
+      const card = del.closest('.card');
+      deleteItem(card.dataset.sheet, Number(card.dataset.row), card.dataset.name, card);
+    });
+
+    // Boot
+    (function init() {
+      const params = new URLSearchParams(location.search);
+      const fromUrl = params.get('k');
+      if (fromUrl) {
+        localStorage.setItem(STORAGE_KEY, fromUrl);
+        history.replaceState({}, '', location.pathname);
+      }
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        loadData(saved, true);
+      } else {
+        showLogin('');
+      }
+    })();
+  </script>
+</body>
+</html>
