@@ -359,6 +359,79 @@
       margin-bottom: 12px;
     }
 
+    .order-code {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .workshop-box {
+      margin: 10px 0 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .workshop-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .workshop-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .workshop-input:focus { border-color: var(--ink); background: var(--surface); }
+
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .thumb {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(30, 28, 26, 0.8);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
     .card-controls {
       display: flex;
       flex-wrap: wrap;
@@ -607,6 +680,103 @@
       }
     }
 
+    async function saveWorkshopNote(row, text, cardEl) {
+      cardEl.classList.add('saving');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'updateNote', key: state.key, row, update: text })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error();
+        const item = state.orders.find(x => x.row === row);
+        if (item) item.update = text;
+        toast('Oppdatering lagret på kundesiden');
+      } catch {
+        toast('Kunne ikke lagre oppdatering');
+      } finally {
+        cardEl.classList.remove('saving');
+      }
+    }
+
+    function compressImage(file, maxDim = 1200, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+              else { width = Math.round(width * maxDim / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadOrderPhoto(row, file, cardEl) {
+      const caption = prompt('Bildetekst (valgfritt, f.eks. «Pusses før oljing»):', '') || '';
+      cardEl.classList.add('saving');
+      toast('Laster opp bilde...');
+      try {
+        const base64 = await compressImage(file);
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'uploadPhoto',
+            key: state.key,
+            row,
+            base64,
+            mimeType: 'image/jpeg',
+            caption
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error();
+        const item = state.orders.find(x => x.row === row);
+        if (item) item.photos = json.photos || [];
+        render();
+        toast('Bilde lagt til på kundesiden');
+      } catch {
+        toast('Kunne ikke laste opp bilde');
+        cardEl.classList.remove('saving');
+      }
+    }
+
+    async function deleteOrderPhoto(row, index, cardEl) {
+      if (!confirm('Fjerne dette bildet fra kundesiden?')) return;
+      cardEl.classList.add('saving');
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'deletePhoto', key: state.key, row, index })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error();
+        const item = state.orders.find(x => x.row === row);
+        if (item) item.photos = json.photos || [];
+        render();
+        toast('Bilde fjernet');
+      } catch {
+        toast('Kunne ikke fjerne bilde');
+        cardEl.classList.remove('saving');
+      }
+    }
+
     async function deleteItem(sheet, row, name, cardEl) {
       if (!confirm('Slette "' + (name || 'denne raden') + '" permanent?')) return;
       cardEl.classList.add('saving');
@@ -664,13 +834,26 @@
         $('listEl').innerHTML = items.map(o => {
           const st = o.status || 'Ny';
           const tel = (o.phone || '').replace(/\s+/g, '');
+          const trackUrl = o.orderId ? 'https://madera.no/ordre/?id=' + encodeURIComponent(o.orderId) : '';
+          const smsText = o.orderId
+            ? `Hei ${(o.name || '').split(' ')[0]}! Her kan du følge bestillingen din hos MADERA underveis: ${trackUrl}`
+            : '';
           const opts = ORDER_STATUSES.map(s => `<option value="${s}" ${s === st ? 'selected' : ''}>${s}</option>`).join('');
+          const photos = Array.isArray(o.photos) ? o.photos : [];
+          const thumbsHtml = photos.length
+            ? `<div class="thumbs">${photos.map((p, idx) => `
+                <div class="thumb">
+                  <img src="${esc(p.url)}" alt="${esc(p.caption || '')}" loading="lazy" />
+                  <button class="thumb-del" data-action="del-photo" data-idx="${idx}" type="button" aria-label="Slett bilde">&times;</button>
+                </div>`).join('')}</div>`
+            : '';
           return `
             <article class="card" data-sheet="orders" data-row="${o.row}" data-name="${esc(o.name)}">
               <div class="card-head">
                 <div>
                   <h2 class="customer-name">${esc(o.name || 'Ukjent')}</h2>
                   <div class="meta-row">
+                    ${o.orderId ? `<span class="order-code">${esc(o.orderId)}</span>` : ''}
                     <span class="badge ${badgeClass(st)}">${esc(st)}</span>
                     <span>${esc(o.date)}</span>
                   </div>
@@ -678,12 +861,26 @@
                 <div class="price">${esc(o.total || '—')}</div>
               </div>
               <div class="items-box">${esc(o.items)}</div>
-              ${o.note ? `<div class="note-box">${esc(o.note)}</div>` : ''}
+              ${o.note ? `<div class="note-box">Fra kunde: ${esc(o.note)}</div>` : ''}
+              <div class="workshop-box">
+                <div class="workshop-row">
+                  <input class="workshop-input" type="text" value="${esc(o.update || '')}" placeholder="Oppdatering til kunden (vises på ordresiden)..." />
+                  <button class="chip-btn" data-action="save-note" type="button">Lagre</button>
+                </div>
+                <div class="contact-btns">
+                  <label class="chip-btn">
+                    + Bilde
+                    <input type="file" accept="image/*" data-action="upload-photo" hidden />
+                  </label>
+                  ${trackUrl ? `<a class="chip-btn" href="${trackUrl}" target="_blank" rel="noopener">Kundeside</a>` : ''}
+                  ${(tel && smsText) ? `<a class="chip-btn" href="sms:${esc(tel)}?&body=${encodeURIComponent(smsText)}">SMS med lenke</a>` : ''}
+                </div>
+                ${thumbsHtml}
+              </div>
               <div class="card-controls">
                 <div class="contact-btns">
                   ${tel ? `<a class="chip-btn" href="tel:${esc(tel)}">Ring ${esc(o.phone)}</a>` : ''}
-                  ${tel ? `<a class="chip-btn" href="sms:${esc(tel)}">SMS</a>` : ''}
-                  ${o.email ? `<a class="chip-btn" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Bekreftelse på bestilling — MADERA')}">E-post</a>` : ''}
+                  ${o.email ? `<a class="chip-btn" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Din bestilling hos MADERA (' + (o.orderId || '') + ')')}&body=${encodeURIComponent(smsText)}">E-post</a>` : ''}
                   <button class="chip-btn danger" data-action="delete" type="button">Slett</button>
                 </div>
                 <select class="status-select" aria-label="Status">${opts}</select>
@@ -755,12 +952,33 @@
 
     $('listEl').addEventListener('change', e => {
       const sel = e.target.closest('.status-select');
-      if (!sel) return;
-      const card = sel.closest('.card');
-      updateStatus(card.dataset.sheet, Number(card.dataset.row), sel.value, card);
+      if (sel) {
+        const card = sel.closest('.card');
+        updateStatus(card.dataset.sheet, Number(card.dataset.row), sel.value, card);
+        return;
+      }
+      const fileInput = e.target.closest('[data-action="upload-photo"]');
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const card = fileInput.closest('.card');
+        uploadOrderPhoto(Number(card.dataset.row), fileInput.files[0], card);
+        fileInput.value = '';
+      }
     });
 
     $('listEl').addEventListener('click', e => {
+      const saveBtn = e.target.closest('[data-action="save-note"]');
+      if (saveBtn) {
+        const card = saveBtn.closest('.card');
+        const input = card.querySelector('.workshop-input');
+        saveWorkshopNote(Number(card.dataset.row), input ? input.value.trim() : '', card);
+        return;
+      }
+      const delPhoto = e.target.closest('[data-action="del-photo"]');
+      if (delPhoto) {
+        const card = delPhoto.closest('.card');
+        deleteOrderPhoto(Number(card.dataset.row), Number(delPhoto.dataset.idx), card);
+        return;
+      }
       const del = e.target.closest('[data-action="delete"]');
       if (!del) return;
       const card = del.closest('.card');

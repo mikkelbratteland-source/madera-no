@@ -861,7 +861,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   msgEl.textContent = '';
 
   try {
-    await sendToSheet({
+    const res = await sendToSheet({
       type: 'bestilling',
       name,
       email,
@@ -871,9 +871,17 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
       note
     });
     cart = [];
-    renderCart();
+    document.getElementById('cartCount').textContent = '0';
+    document.getElementById('cartOpenBtn').hidden = true;
+    document.getElementById('cartItems').innerHTML = '<p class="cart-empty">Bestilling mottatt!</p>';
+    document.getElementById('cartTotal').textContent = '0 kr';
     e.target.reset();
-    msgEl.textContent = 'Takk for bestillingen! Vi bekrefter leveringstid på e-post.';
+    if (res && res.orderId) {
+      const trackUrl = `ordre/?id=${encodeURIComponent(res.orderId)}`;
+      msgEl.innerHTML = `Takk! Ordrekode <strong>${res.orderId}</strong> — <a href="${trackUrl}" class="text-link">følg bestillingen din her</a>.`;
+    } else {
+      msgEl.textContent = 'Takk for bestillingen! Vi bekrefter leveringstid på e-post.';
+    }
   } catch (err) {
     msgEl.textContent = 'Kunne ikke sende akkurat nå — prøv igjen om litt.';
   } finally {
