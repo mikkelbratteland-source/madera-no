@@ -3,12 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>MADERA — Møbelsnekkeri</title>
+  <title>MADERA Møbelsnekkeri — Gyngehest, kjøkkenhjelper &amp; sveverammer i tre | Oslo</title>
+  <meta name="description" content="Håndlagde barnemøbler i tre og sveverammer etter mål, laget i Oslo. Gyngehest, kjøkkenhjelper til barn, gyngestol, kubestol og sveverammer i furu og eik." />
+  <link rel="canonical" href="https://madera.no/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nb_NO" />
+  <meta property="og:url" content="https://madera.no/" />
+  <meta property="og:title" content="MADERA Møbelsnekkeri — Håndlagde barnemøbler &amp; sveverammer i Oslo" />
+  <meta property="og:description" content="Gyngehest i tre, kjøkkenhjelper til barn og sveverammer etter mål i furu og eik. Håndlaget i Oslo." />
+  <meta property="og:image" content="https://madera.no/assets/kjokkenhjelper.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "name": "MADERA Møbelsnekkeri",
+        "url": "https://madera.no/",
+        "image": "https://madera.no/assets/kjokkenhjelper.webp",
+        "description": "Familiedrevet møbelsnekkeri i Oslo. Håndlagde barnemøbler i tre og sveverammer etter mål.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Oslo",
+          "addressCountry": "NO"
+        }
+      },
+      {
+        "@type": "Product",
+        "name": "Gyngehesten Bernie — Gyngehest i tre",
+        "image": "https://madera.no/assets/gyngehest.webp",
+        "description": "Håndlaget gyngehest i tre til barn i furukryssfinér, heltre furu eller eik. Hentes ferdig montert i Oslo.",
+        "brand": { "@type": "Brand", "name": "MADERA Møbelsnekkeri" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "NOK",
+          "price": "990",
+          "availability": "https://schema.org/InStock",
+          "url": "https://madera.no/#kolleksjon"
+        }
+      },
+      {
+        "@type": "Product",
+        "name": "Kjøkkenhjelperen Lotta — Kjøkkenhjelper til barn",
+        "image": "https://madera.no/assets/kjokkenhjelper.webp",
+        "description": "Håndlaget kjøkkenhjelper (læringstårn) i tre til barn i furukryssfinér, heltre furu eller eik. Hentes ferdig montert i Oslo.",
+        "brand": { "@type": "Brand", "name": "MADERA Møbelsnekkeri" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "NOK",
+          "price": "1490",
+          "availability": "https://schema.org/InStock",
+          "url": "https://madera.no/#kolleksjon"
+        }
+      },
+      {
+        "@type": "Product",
+        "name": "Sveveramme etter mål",
+        "image": "https://madera.no/assets/sveveramme.webp",
+        "description": "Håndlaget sveveramme til lerret etter oppgitte mål i furu, hvit furu, eik eller hvitoljet eik. 45° gjærede hjørner og valgfri skyggefuge.",
+        "brand": { "@type": "Brand", "name": "MADERA Møbelsnekkeri" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "NOK",
+          "price": "790",
+          "availability": "https://schema.org/InStock",
+          "url": "https://madera.no/#kolleksjon"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -231,8 +299,15 @@
           <span>Totalt</span>
           <span id="cartTotal">0 kr</span>
         </div>
-        <button class="btn-solid btn-block" id="checkoutBtn" type="button">Gå til kasse</button>
-        <p class="form-note" id="checkoutMsg"></p>
+        <form class="checkout-form" id="checkoutForm">
+          <input type="text" name="name" placeholder="Navn" required />
+          <input type="email" name="email" placeholder="E-post" required />
+          <input type="tel" name="phone" placeholder="Telefon (Vipps)" required />
+          <input type="text" name="note" placeholder="Kommentar (valgfritt)" />
+          <button class="btn-solid btn-block" id="checkoutBtn" type="submit">Send bestilling</button>
+          <p class="checkout-hint">Betaling via Vipps ved henting i Oslo. Du får bekreftelse på e-post.</p>
+          <p class="form-note" id="checkoutMsg" role="status"></p>
+        </form>
       </div>
     </aside>
   </div>

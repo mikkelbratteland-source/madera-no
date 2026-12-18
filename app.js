@@ -768,16 +768,92 @@ document.getElementById('modalAddCartBtn').addEventListener('click', () => {
   openCart();
 });
 
-document.getElementById('checkoutBtn').addEventListener('click', () => {
-  document.getElementById('checkoutMsg').textContent = cart.length
-    ? 'Prototype — betaling (Vipps / Stripe) kobles på ved lansering.'
-    : 'Handlekurven er tom.';
+const ORDER_ENDPOINT = 'https://formsubmit.co/ajax/mikkelbratteland@gmail.com';
+
+async function sendToFormSubmit(payload) {
+  const res = await fetch(ORDER_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msgEl = document.getElementById('checkoutMsg');
+  const btn = document.getElementById('checkoutBtn');
+  if (!cart.length) {
+    msgEl.textContent = 'Handlekurven er tom.';
+    return;
+  }
+  const fd = new FormData(e.target);
+  const name = (fd.get('name') || '').toString().trim();
+  const email = (fd.get('email') || '').toString().trim();
+  const phone = (fd.get('phone') || '').toString().trim();
+  const note = (fd.get('note') || '').toString().trim();
+  const total = cart.reduce((s, x) => s + x.price, 0);
+  const lines = cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.meta}) — ${formatNOK(item.price)}`).join('\n');
+
+  btn.disabled = true;
+  btn.textContent = 'Sender...';
+  msgEl.textContent = '';
+
+  try {
+    await sendToFormSubmit({
+      _subject: `Ny bestilling fra madera.no — ${name}`,
+      _template: 'table',
+      _captcha: 'false',
+      Navn: name,
+      'E-post': email,
+      Telefon: phone,
+      Bestilling: lines,
+      Totalt: formatNOK(total),
+      Kommentar: note || 'Ingen'
+    });
+    cart = [];
+    renderCart();
+    e.target.reset();
+    msgEl.textContent = 'Takk for bestillingen! Vi bekrefter leveringstid på e-post.';
+  } catch (err) {
+    msgEl.textContent = 'Kunne ikke sende akkurat nå — send gjerne til mikkelbratteland@gmail.com.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send bestilling';
+  }
 });
 
-document.getElementById('inquiryForm').addEventListener('submit', e => {
+document.getElementById('inquiryForm').addEventListener('submit', async e => {
   e.preventDefault();
-  document.getElementById('formFeedback').textContent = 'Mottatt (demo).';
-  e.target.reset();
+  const fb = document.getElementById('formFeedback');
+  const btn = e.target.querySelector('button[type="submit"]');
+  const fd = new FormData(e.target);
+  const name = (fd.get('name') || '').toString().trim();
+  const email = (fd.get('email') || '').toString().trim();
+  const message = (fd.get('message') || '').toString().trim();
+
+  btn.disabled = true;
+  btn.textContent = 'Sender...';
+  fb.textContent = '';
+
+  try {
+    await sendToFormSubmit({
+      _subject: `Forespørsel fra madera.no — ${name}`,
+      _template: 'table',
+      _captcha: 'false',
+      Navn: name,
+      'E-post': email,
+      Melding: message
+    });
+    e.target.reset();
+    fb.textContent = 'Takk! Forespørselen er sendt.';
+  } catch (err) {
+    fb.textContent = 'Kunne ikke sende akkurat nå — send gjerne til mikkelbratteland@gmail.com.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send forespørsel';
+  }
 });
 
 document.addEventListener('keydown', e => {
