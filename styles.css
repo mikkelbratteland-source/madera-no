@@ -524,9 +524,11 @@ button, input, textarea {
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.btn-solid:hover {
-  background: transparent;
-  color: var(--ink);
+@media (hover: hover) {
+  .btn-solid:hover {
+    background: transparent;
+    color: var(--ink);
+  }
 }
 
 .btn-block {
@@ -946,16 +948,16 @@ button, input, textarea {
   gap: 8px;
 }
 
-.checkout-form input {
+.checkout-form input:not([type="checkbox"]) {
   width: 100%;
   background: var(--white);
   border: 1px solid var(--line);
   padding: 9px 11px;
-  font-size: 13px;
+  font-size: 16px;
   outline: none;
 }
 
-.checkout-form input:focus {
+.checkout-form input:not([type="checkbox"]):focus {
   border-color: var(--ink);
 }
 
@@ -1110,19 +1112,56 @@ button, input, textarea {
 .checkout-check {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   font-size: 12.5px;
   line-height: 1.4;
-  color: var(--muted);
-  margin: 4px 0 2px;
+  color: var(--ink);
+  margin: 4px 0 4px;
   cursor: pointer;
 }
 
-.checkout-check input {
-  width: auto;
-  margin-top: 2px;
+.checkout-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex-shrink: 0;
+  margin: 1px 0 0;
+  padding: 0;
   accent-color: var(--ink);
+  -webkit-appearance: checkbox;
+  appearance: auto;
   cursor: pointer;
+}
+
+.checkout-err {
+  color: #8b3a1a !important;
+  font-weight: 500;
+}
+
+.order-confirm-box {
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  padding: 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.order-confirm-box strong {
+  font-weight: 500;
+}
+
+.order-confirm-code {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  letter-spacing: 0.06em;
+  margin: 6px 0 10px;
+}
+
+.order-confirm-box .btn-solid {
+  display: inline-block;
+  margin-top: 12px;
+  text-align: center;
 }
 
 .text-link {

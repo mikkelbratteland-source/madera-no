@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261219b" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -311,13 +311,13 @@
           <span>Totalt</span>
           <span id="cartTotal">0 kr</span>
         </div>
-        <form class="checkout-form" id="checkoutForm">
-          <input type="text" name="name" placeholder="Navn" required />
-          <input type="email" name="email" placeholder="E-post" required />
-          <input type="tel" name="phone" placeholder="Telefon (Vipps)" required />
+        <form class="checkout-form" id="checkoutForm" novalidate>
+          <input type="text" name="name" placeholder="Navn" autocomplete="name" required />
+          <input type="email" name="email" placeholder="E-post" autocomplete="email" required />
+          <input type="tel" name="phone" placeholder="Telefon (Vipps)" autocomplete="tel" required />
           <input type="text" name="note" placeholder="Kommentar (valgfritt)" />
           <label class="checkout-check">
-            <input type="checkbox" name="binding" required />
+            <input type="checkbox" name="binding" />
             <span>Jeg forstår at bestillingen er bindende (håndlaget på bestilling).</span>
           </label>
           <button class="btn-solid btn-block" id="checkoutBtn" type="submit">Send bestilling</button>
@@ -328,6 +328,6 @@
     </aside>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261219b"></script>
 </body>
 </html>

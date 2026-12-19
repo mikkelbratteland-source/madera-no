@@ -869,8 +869,16 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   e.preventDefault();
   const msgEl = document.getElementById('checkoutMsg');
   const btn = document.getElementById('checkoutBtn');
+  msgEl.classList.remove('checkout-err');
+
+  const showErr = text => {
+    msgEl.classList.add('checkout-err');
+    msgEl.textContent = text;
+    msgEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
   if (!cart.length) {
-    msgEl.textContent = 'Handlekurven er tom.';
+    showErr('Handlekurven er tom.');
     return;
   }
   const fd = new FormData(e.target);
@@ -878,9 +886,23 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
   const email = (fd.get('email') || '').toString().trim();
   const phone = (fd.get('phone') || '').toString().trim();
   const note = (fd.get('note') || '').toString().trim();
+  const binding = e.target.querySelector('input[name="binding"]');
+
+  if (!name) {
+    showErr('Skriv inn navnet ditt.');
+    return;
+  }
+  if (!email || !email.includes('@') || !email.includes('.')) {
+    showErr('Skriv inn en gyldig e-postadresse.');
+    return;
+  }
   const phoneDigits = phone.replace(/\D/g, '');
   if (phoneDigits.length < 8) {
-    msgEl.textContent = 'Skriv inn et gyldig telefonnummer (minst 8 siffer).';
+    showErr('Skriv inn et gyldig telefonnummer (minst 8 siffer).');
+    return;
+  }
+  if (binding && !binding.checked) {
+    showErr('Huk av for at bestillingen er bindende før du sender.');
     return;
   }
   const total = cart.reduce((s, x) => s + x.price, 0);
@@ -902,20 +924,24 @@ document.getElementById('checkoutForm').addEventListener('submit', async e => {
       total: formatNOK(total),
       note
     });
+    const finalId = (res && res.orderId) || orderId;
+    const trackUrl = `ordre/?id=${encodeURIComponent(finalId)}`;
     cart = [];
     document.getElementById('cartCount').textContent = '0';
     document.getElementById('cartOpenBtn').hidden = true;
-    document.getElementById('cartItems').innerHTML = '<p class="cart-empty">Bestilling mottatt!</p>';
     document.getElementById('cartTotal').textContent = '0 kr';
+    document.getElementById('cartItems').innerHTML = `
+      <div class="order-confirm-box">
+        <div><strong>Takk for bestillingen!</strong></div>
+        <div class="order-confirm-code">${finalId}</div>
+        <div>Bekreftelse er sendt til <strong>${email.replace(/</g, '&lt;')}</strong>.</div>
+        <a href="${trackUrl}" class="btn-solid btn-block">Følg bestillingen din</a>
+      </div>
+    `;
     e.target.reset();
-    if (res && res.orderId) {
-      const trackUrl = `ordre/?id=${encodeURIComponent(res.orderId)}`;
-      msgEl.innerHTML = `Takk! Ordrekode <strong>${res.orderId}</strong> — <a href="${trackUrl}" class="text-link">følg bestillingen din her</a>.`;
-    } else {
-      msgEl.textContent = 'Takk for bestillingen! Vi bekrefter leveringstid på e-post.';
-    }
+    msgEl.innerHTML = `Ordrekode <strong>${finalId}</strong> registrert — <a href="${trackUrl}" class="text-link">åpne ordresiden</a>.`;
   } catch (err) {
-    msgEl.textContent = 'Kunne ikke sende akkurat nå — prøv igjen om litt.';
+    showErr('Kunne ikke sende akkurat nå — prøv igjen om litt.');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Send bestilling';
