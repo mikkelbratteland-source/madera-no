@@ -64,11 +64,9 @@ const PRODUCTS = [
     basePrice: 990,
     woodDeltas: { furu: 300, eik: 1000 },
     image: 'assets/gyngehest.webp',
-    woodImages: {
-      'furu': 'assets/gyngehest-furu.webp',
-      'finer': 'assets/gyngehest.webp',
-      'eik': 'assets/gyngehest-eik.webp'
-    },
+    extraPhotos: [
+      { view: 'front', label: 'Forfra', image: 'assets/gyngehest-forfra.webp' }
+    ],
     partsImage: 'assets/gyngehest-deler.webp',
     defaultWoodKey: 'finer',
     description: '',
@@ -367,10 +365,17 @@ function updateStageView() {
     b.classList.toggle('active', b.dataset.view === activeView);
   });
 
+  const extraPhoto = (activeProduct.extraPhotos || []).find(ep => ep.view === activeView);
   if (activeView === 'blueprint') {
     imgEl.hidden = true;
     bpEl.hidden = false;
     bpEl.innerHTML = renderBlueprintSVG(activeProduct);
+  } else if (extraPhoto) {
+    bpEl.hidden = true;
+    imgEl.hidden = false;
+    imgEl.src = extraPhoto.image;
+    imgEl.style.filter = (selectedWood && selectedWood.filter) || 'none';
+    imgEl.style.objectFit = 'cover';
   } else if (activeView === 'gap' && activeProduct.isFrame) {
     bpEl.hidden = true;
     imgEl.hidden = false;
@@ -439,6 +444,9 @@ document.querySelectorAll('[data-filter-link]').forEach(a => {
 
 function renderGalleryTabs() {
   const galleryTabs = [{ view: 'photo', label: 'Produkt' }];
+  if (activeProduct.extraPhotos) {
+    activeProduct.extraPhotos.forEach(ep => galleryTabs.push({ view: ep.view, label: ep.label }));
+  }
   if (activeProduct.isFrame) {
     galleryTabs.push({ view: 'gap', label: 'Nærbilde' });
   }
