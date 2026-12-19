@@ -39,7 +39,7 @@ const PRODUCTS = [
     category: 'barn',
     sub: 'Finér · Heltre',
     basePrice: 1490,
-    woodDeltas: { furu: 300, eik: 1000 },
+    woodDeltas: { furu: 300, eik: 2000 },
     image: 'assets/kjokkenhjelper.webp',
     woodImages: {
       'furu': 'assets/kjokkenhjelper-furu.webp',
@@ -62,7 +62,7 @@ const PRODUCTS = [
     category: 'barn',
     sub: 'Finér · Heltre',
     basePrice: 990,
-    woodDeltas: { furu: 300, eik: 1000 },
+    woodDeltas: { furu: 300, eik: 1800 },
     image: 'assets/gyngehest.webp',
     extraPhotos: [
       { view: 'front', label: 'Forfra', image: 'assets/gyngehest-forfra.webp' }
