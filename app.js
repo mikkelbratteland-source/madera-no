@@ -550,6 +550,7 @@ function updateModalPrice() {
 function openModal(id) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
+  trackProductView(p.name);
   activeProduct = p;
   selectedWood = p.woods.find(w => w.key === p.defaultWoodKey) || p.woods[0];
   selectedGap = FRAME_GAPS[1];
@@ -985,6 +986,75 @@ document.addEventListener('keydown', e => {
   }
 });
 
+/* Lightweight cookie-free visit & product-view tracking */
+function getTrafficSource() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const utm = (params.get('utm_source') || params.get('ref') || '').trim();
+    if (utm) return utm;
+    const ref = document.referrer || '';
+    if (!ref) return 'Direkte';
+    const host = new URL(ref).hostname.replace(/^www\./, '').toLowerCase();
+    if (!host || host === location.hostname.replace(/^www\./, '').toLowerCase()) return 'Direkte';
+    if (host.includes('finn.no')) return 'Finn.no';
+    if (host.includes('google.')) return 'Google';
+    if (host.includes('facebook.') || host.includes('fb.com') || host.includes('m.facebook') || host.includes('l.facebook') || host.includes('lm.facebook')) return 'Facebook';
+    if (host.includes('instagram.')) return 'Instagram';
+    if (host.includes('messenger.')) return 'Messenger';
+    if (host.includes('bing.')) return 'Bing';
+    if (host.includes('duckduckgo.')) return 'DuckDuckGo';
+    return host;
+  } catch {
+    return 'Direkte';
+  }
+}
+
+function getDeviceType() {
+  return (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'Mobil' : 'Desktop';
+}
+
+function sendTrafficPing(payload) {
+  try {
+    if (/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent || '')) return;
+    fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch {}
+}
+
+function trackVisit() {
+  try {
+    if (sessionStorage.getItem('madera_visited')) return;
+    sessionStorage.setItem('madera_visited', '1');
+  } catch {}
+  sendTrafficPing({
+    type: 'visit',
+    source: getTrafficSource(),
+    device: getDeviceType(),
+    page: location.pathname || '/'
+  });
+}
+
+function trackProductView(productName) {
+  const key = 'madera_pv_' + productName;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {}
+  sendTrafficPing({
+    type: 'product_view',
+    source: getTrafficSource(),
+    device: getDeviceType(),
+    product: productName,
+    page: location.pathname || '/'
+  });
+}
+
 initHeroCarousel();
 renderGrid();
 renderCart();
+trackVisit();

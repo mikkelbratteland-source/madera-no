@@ -210,7 +210,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: var(--soft);
       border-radius: 10px;
       padding: 4px;
@@ -505,6 +505,129 @@
 
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
+    /* Traffic dashboard */
+    .traffic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .traffic-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .traffic-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 120px;
+      padding-top: 18px;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .bar-num {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      background: var(--ink);
+      border-radius: 5px 5px 2px 2px;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-fill.zero {
+      background: var(--soft);
+    }
+
+    .bar-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .rank-head strong {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .rank-head span {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-track {
+      height: 6px;
+      background: var(--soft);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .rank-bar {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 99px;
+    }
+
+    .recent-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .recent-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .recent-meta { color: var(--muted); font-size: 12px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -559,6 +682,9 @@
         <button class="tab" data-tab="inquiries" type="button">
           Forespørsler <span class="tab-count" id="countInquiries">0</span>
         </button>
+        <button class="tab" data-tab="traffic" type="button">
+          Trafikk <span class="tab-count" id="countTraffic">0</span>
+        </button>
       </div>
 
       <div class="filters" id="filterBar"></div>
@@ -580,7 +706,8 @@
       tab: 'orders',
       filter: 'Alle',
       orders: [],
-      inquiries: []
+      inquiries: [],
+      traffic: null
     };
 
     const $ = id => document.getElementById(id);
@@ -632,6 +759,7 @@
         state.key = key;
         state.orders = json.orders || [];
         state.inquiries = json.inquiries || [];
+        state.traffic = json.traffic || null;
         localStorage.setItem(STORAGE_KEY, key);
         $('loginView').classList.add('hidden');
         $('topbar').classList.remove('hidden');
@@ -809,10 +937,17 @@
       $('kpiRev').textContent = formatNOK(revenue);
       $('countOrders').textContent = String(state.orders.length);
       $('countInquiries').textContent = String(state.inquiries.length);
+      $('countTraffic').textContent = String((state.traffic && state.traffic.last7) || 0);
 
       document.querySelectorAll('.tab').forEach(t => {
         t.classList.toggle('active', t.dataset.tab === state.tab);
       });
+
+      if (state.tab === 'traffic') {
+        $('filterBar').innerHTML = '';
+        renderTraffic();
+        return;
+      }
 
       const statuses = state.tab === 'orders' ? ORDER_STATUSES : INQUIRY_STATUSES;
       const filters = ['Alle', ...statuses];
@@ -915,6 +1050,73 @@
           `;
         }).join('');
       }
+    }
+
+    function renderTraffic() {
+      const t = state.traffic || { today: 0, last7: 0, last30: 0, total: 0, mobilePct: 0, daily: [], sources: [], products: [], recent: [] };
+      const daily = t.daily || [];
+      const maxDay = Math.max(1, ...daily.map(d => d.count || 0));
+      const chartHtml = daily.map(d => {
+        const c = d.count || 0;
+        const pct = c ? Math.max(10, Math.round((c / maxDay) * 100)) : 4;
+        return `
+          <div class="bar-col">
+            <div class="bar-num">${c}</div>
+            <div class="bar-fill ${c === 0 ? 'zero' : ''}" style="height:${pct}%"></div>
+            <div class="bar-lbl">${esc(d.day)}</div>
+          </div>`;
+      }).join('');
+
+      const renderRank = (arr, emptyText) => {
+        if (!arr || !arr.length) return `<div class="recent-meta">${emptyText}</div>`;
+        const max = Math.max(1, ...arr.map(x => x.count || 0));
+        return `<div class="rank-list">${arr.map(x => `
+          <div class="rank-row">
+            <div class="rank-head"><strong>${esc(x.name)}</strong><span>${x.count}</span></div>
+            <div class="rank-track"><div class="rank-bar" style="width:${Math.max(6, Math.round((x.count / max) * 100))}%"></div></div>
+          </div>`).join('')}</div>`;
+      };
+
+      const recentHtml = (t.recent && t.recent.length)
+        ? t.recent.map(r => `
+            <div class="recent-row">
+              <span><strong>${esc(r.source)}</strong> · ${esc(r.device)}</span>
+              <span class="recent-meta">${esc(r.date)}</span>
+            </div>`).join('')
+        : '<div class="recent-meta">Ingen registrerte besøk ennå.</div>';
+
+      $('listEl').innerHTML = `
+        <div class="traffic-grid">
+          <div class="kpi">
+            <div class="kpi-label">I dag</div>
+            <div class="kpi-val">${t.today || 0}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Siste 7 dager</div>
+            <div class="kpi-val">${t.last7 || 0}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Totalt</div>
+            <div class="kpi-val">${t.total || 0}</div>
+          </div>
+        </div>
+        <div class="traffic-card">
+          <div class="traffic-title"><span>Besøk siste 7 dager</span><span>${t.mobilePct || 0} % mobil</span></div>
+          <div class="bar-chart">${chartHtml}</div>
+        </div>
+        <div class="traffic-card">
+          <div class="traffic-title"><span>Trafikkilder</span><span>Besøk</span></div>
+          ${renderRank(t.sources, 'Ingen trafikkilder registrert ennå.')}
+        </div>
+        <div class="traffic-card">
+          <div class="traffic-title"><span>Mest klikkede produkter</span><span>Visninger</span></div>
+          ${renderRank(t.products, 'Ingen produktklikk registrert ennå.')}
+        </div>
+        <div class="traffic-card">
+          <div class="traffic-title"><span>Siste besøk</span><span>Tidspunkt</span></div>
+          ${recentHtml}
+        </div>
+      `;
     }
 
     // Events
