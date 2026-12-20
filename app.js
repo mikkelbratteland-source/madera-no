@@ -1026,6 +1026,21 @@ function sendTrafficPing(payload) {
   } catch {}
 }
 
+function getVisitorId() {
+  try {
+    let id = localStorage.getItem('madera_vid');
+    if (!id) {
+      id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+        : (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      localStorage.setItem('madera_vid', id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
 function trackVisit() {
   try {
     if (sessionStorage.getItem('madera_visited')) return;
@@ -1035,7 +1050,8 @@ function trackVisit() {
     type: 'visit',
     source: getTrafficSource(),
     device: getDeviceType(),
-    page: location.pathname || '/'
+    page: location.pathname || '/',
+    visitorId: getVisitorId()
   });
 }
 

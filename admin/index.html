@@ -1088,24 +1088,24 @@
       $('listEl').innerHTML = `
         <div class="traffic-grid">
           <div class="kpi">
-            <div class="kpi-label">I dag</div>
+            <div class="kpi-label">Unike i dag</div>
             <div class="kpi-val">${t.today || 0}</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Siste 7 dager</div>
+            <div class="kpi-label">Unike 7 dager</div>
             <div class="kpi-val">${t.last7 || 0}</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Totalt</div>
+            <div class="kpi-label">Unike totalt</div>
             <div class="kpi-val">${t.total || 0}</div>
           </div>
         </div>
         <div class="traffic-card">
-          <div class="traffic-title"><span>Besøk siste 7 dager</span><span>${t.mobilePct || 0} % mobil</span></div>
+          <div class="traffic-title"><span>Unike besøkende siste 7 dager</span><span>${t.mobilePct || 0} % mobil</span></div>
           <div class="bar-chart">${chartHtml}</div>
         </div>
         <div class="traffic-card">
-          <div class="traffic-title"><span>Trafikkilder</span><span>Besøk</span></div>
+          <div class="traffic-title"><span>Trafikkilder</span><span>Unike</span></div>
           ${renderRank(t.sources, 'Ingen trafikkilder registrert ennå.')}
         </div>
         <div class="traffic-card">
@@ -1113,7 +1113,7 @@
           ${renderRank(t.products, 'Ingen produktklikk registrert ennå.')}
         </div>
         <div class="traffic-card">
-          <div class="traffic-title"><span>Siste besøk</span><span>Tidspunkt</span></div>
+          <div class="traffic-title"><span>Siste unike besøk</span><span>Tidspunkt</span></div>
           ${recentHtml}
         </div>
       `;
