@@ -77,25 +77,6 @@ const PRODUCTS = [
     ]
   },
   {
-    id: 'gyngestol',
-    orderable: false,
-    name: 'Gyngestol',
-    category: 'barn',
-    sub: 'Finér · Heltre',
-    basePrice: 1690,
-    woodDeltas: { eik: 1100 },
-    image: 'assets/gyngestol.webp',
-    partsImage: 'assets/byggesett.webp',
-    defaultWoodKey: 'finer',
-    description: 'Lav gyngestol til barn.',
-    woods: WOODS_FURNITURE,
-    specs: [
-      ['Mål (B×D×H)', '40 × 56 × 58 cm'],
-      ['Sittehøyde', '28 cm'],
-      ['Tilgjengelighet', 'På forespørsel']
-    ]
-  },
-  {
     id: 'sveveramme',
     orderable: true,
     name: 'Sveveramme',
@@ -117,59 +98,6 @@ const PRODUCTS = [
       ['Hjørner', '45° gjæret'],
       ['Profil', '10 mm'],
       ['Levering', 'Hentes i Oslo']
-    ]
-  },
-  {
-    id: 'kubestol',
-    orderable: false,
-    name: 'Kubestol & bord',
-    category: 'barn',
-    sub: 'Finér · Heltre',
-    basePrice: 990,
-    woodDeltas: { eik: 600 },
-    image: 'assets/kubestol.webp',
-    partsImage: 'assets/byggesett.webp',
-    defaultWoodKey: 'finer',
-    description: 'Vendbar stol med tilhørende bord.',
-    woods: WOODS_FURNITURE,
-    specs: [
-      ['Mål', '35 × 35 × 35 cm'],
-      ['Tilgjengelighet', 'På forespørsel']
-    ]
-  },
-  {
-    id: 'bokhylle',
-    orderable: false,
-    name: 'Bokormen Gustav',
-    category: 'barn',
-    sub: 'Finér · Heltre',
-    basePrice: 1890,
-    woodDeltas: { eik: 1100 },
-    image: 'assets/bokhylle.webp',
-    partsImage: 'assets/byggesett.webp',
-    defaultWoodKey: 'finer',
-    description: 'Lav bokhylle i barnehøyde med grepstang.',
-    woods: WOODS_FURNITURE,
-    specs: [
-      ['Mål (B×D×H)', '70 × 30 × 68 cm'],
-      ['Tilgjengelighet', 'På forespørsel']
-    ]
-  },
-  {
-    id: 'entrelist',
-    orderable: false,
-    name: 'Entrélist',
-    category: 'hjemmet',
-    sub: 'Heltre',
-    basePrice: 790,
-    image: 'assets/entrelist.webp',
-    defaultWoodKey: 'eik',
-    description: 'Knaggrekke med smal topphylle.',
-    woods: WOODS_SOLID,
-    specs: [
-      ['Lengde', '80 cm'],
-      ['Dybde', '11 cm'],
-      ['Tilgjengelighet', 'På forespørsel']
     ]
   }
 ];
@@ -688,11 +616,7 @@ let heroTimer = null;
 const MOBILE_HERO_IMAGES = {
   kjokkenhjelper: 'assets/kjokkenhjelper-mobile.webp',
   gyngehest: 'assets/gyngehest-mobile.webp',
-  gyngestol: 'assets/gyngestol-mobile.webp',
-  sveveramme: 'assets/sveveramme-mobile.webp',
-  kubestol: 'assets/kubestol-mobile.webp',
-  bokhylle: 'assets/bokhylle-mobile.webp',
-  entrelist: 'assets/entrelist-mobile.webp'
+  sveveramme: 'assets/sveveramme-mobile.webp'
 };
 
 function initHeroCarousel() {
@@ -1069,6 +993,18 @@ function trackProductView(productName) {
     page: location.pathname || '/'
   });
 }
+
+document.querySelectorAll('[data-custom-example]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const form = document.getElementById('inquiryForm');
+    if (!form) return;
+    const msg = form.querySelector('textarea[name="message"]');
+    const nameInput = form.querySelector('input[name="name"]');
+    if (msg) msg.value = `Hei! Jeg ønsker pris på noe lignende: ${btn.dataset.customExample}.\nØnskede mål / treslag: `;
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { if (nameInput) nameInput.focus(); }, 350);
+  });
+});
 
 initHeroCarousel();
 renderGrid();

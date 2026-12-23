@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261219b" />
+  <link rel="stylesheet" href="styles.css?v=20261223" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -102,7 +102,7 @@
         <a href="#kolleksjon" data-filter-link="hjemmet">Hjem</a>
         <a href="#levering">Levering</a>
         <a href="#om-madera">Om oss</a>
-        <a href="#etter-mal">Kontakt</a>
+        <a href="#etter-mal">Etter mål</a>
       </nav>
 
       <button class="cart-btn" id="cartOpenBtn" type="button" hidden>
@@ -179,24 +179,65 @@
 
     <!-- Etter mål / Kontakt -->
     <section class="section section-tinted" id="etter-mal">
-      <div class="wrap contact-row">
-        <div class="contact-copy">
-          <h2 class="section-title">ETTER MÅL</h2>
-          <p>
-            Sveverammer lages etter oppgitte mål. Barnemøbler har faste mål. Produksjonstid 5–10 virkedager.
-          </p>
-          <button class="inline-btn" type="button" id="openFrameCalcBtn">Beregn pris på sveveramme</button>
+      <div class="wrap">
+        <div class="custom-examples">
+          <div class="custom-head">
+            <h2 class="section-title">ETTER MÅL</h2>
+            <p class="custom-intro">
+              Vi bygger møbler og hyller på eksakte mål i ønsket materiale — furukryssfinér, heltre furu eller heltre eik. Send mål eller et inspirasjonsbilde, så får du et uforpliktende forslag og pris.
+            </p>
+          </div>
+
+          <div class="custom-grid">
+            <button type="button" class="custom-card" data-custom-example="Vegghylle etter mål (som eikehyllen med treplugger)">
+              <div class="custom-media"><img src="assets/vegghylle.webp" alt="Åpen vegghylle i heltre eik etter mål" loading="lazy" /></div>
+              <div class="custom-meta">
+                <span class="custom-name">Vegghylle</span>
+                <span class="custom-sub">Heltre eik · Etter mål</span>
+              </div>
+            </button>
+            <button type="button" class="custom-card" data-custom-example="Entrélist / knaggrekke etter mål">
+              <div class="custom-media"><img src="assets/entrelist.webp" alt="Entrélist og knaggrekke i tre etter mål" loading="lazy" /></div>
+              <div class="custom-meta">
+                <span class="custom-name">Entrélist</span>
+                <span class="custom-sub">Knaggrekke med hylle</span>
+              </div>
+            </button>
+            <button type="button" class="custom-card" data-custom-example="Lav bokhylle til barnerom etter mål">
+              <div class="custom-media"><img src="assets/bokhylle.webp" alt="Lav bokhylle i tre til barnerom" loading="lazy" /></div>
+              <div class="custom-meta">
+                <span class="custom-name">Lav bokhylle</span>
+                <span class="custom-sub">Barnehøyde · Valgfri bredde</span>
+              </div>
+            </button>
+            <button type="button" class="custom-card" data-custom-example="Kubestol & bord etter mål">
+              <div class="custom-media"><img src="assets/kubestol.webp" alt="Kubestol og bord i tre til barn" loading="lazy" /></div>
+              <div class="custom-meta">
+                <span class="custom-name">Kubestol &amp; bord</span>
+                <span class="custom-sub">Vendbar · Finér eller heltre</span>
+              </div>
+            </button>
+          </div>
         </div>
 
-        <form class="form" id="inquiryForm">
-          <div class="form-two">
-            <input type="text" name="name" placeholder="Navn" required />
-            <input type="email" name="email" placeholder="E-post" required />
+        <div class="contact-row">
+          <div class="contact-copy">
+            <p class="custom-form-lead">
+              Har du en nisje, en vegg eller en idé? Beskriv ønskede mål og treslag — produksjonstid er vanligvis 5–10 virkedager.
+            </p>
+            <button class="inline-btn" type="button" id="openFrameCalcBtn">Beregn pris på sveveramme</button>
           </div>
-          <textarea name="message" rows="3" placeholder="Mål, treslag eller forespørsel" required></textarea>
-          <button type="submit" class="btn-solid">Send forespørsel</button>
-          <p class="form-note" id="formFeedback" role="status"></p>
-        </form>
+
+          <form class="form" id="inquiryForm">
+            <div class="form-two">
+              <input type="text" name="name" placeholder="Navn" required />
+              <input type="email" name="email" placeholder="E-post" required />
+            </div>
+            <textarea name="message" rows="3" placeholder="Mål, treslag eller idé" required></textarea>
+            <button type="submit" class="btn-solid">Send forespørsel</button>
+            <p class="form-note" id="formFeedback" role="status"></p>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -228,7 +269,7 @@
         <a href="#kolleksjon" data-filter-link="hjemmet">Hjem</a>
         <a href="#levering">Levering</a>
         <a href="#om-madera">Om oss</a>
-        <a href="#etter-mal">Kontakt</a>
+        <a href="#etter-mal">Etter mål</a>
       </div>
       <span class="footer-copy">Oslo · © 2026</span>
     </div>
@@ -328,6 +369,6 @@
     </aside>
   </div>
 
-  <script src="app.js?v=20261220b"></script>
+  <script src="app.js?v=20261223"></script>
 </body>
 </html>
