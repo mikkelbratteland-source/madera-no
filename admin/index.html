@@ -210,7 +210,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       background: var(--soft);
       border-radius: 10px;
       padding: 4px;
@@ -221,16 +221,17 @@
     .tab {
       border: none;
       background: transparent;
-      padding: 9px 10px;
+      padding: 9px 6px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
     }
 
     .tab.active {
@@ -249,6 +250,10 @@
     }
 
     .tab.active .tab-count { background: var(--ink); color: var(--bg); }
+
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
 
     /* Filter pills */
     .filters {
@@ -629,6 +634,132 @@
     .recent-meta { color: var(--muted); font-size: 12px; }
 
     .hidden { display: none !important; }
+
+    /* Oppskrifter (Workshop Reference) */
+    .recipe-cat-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 6px 0 2px;
+      padding-left: 2px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .recipe-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .recipe-title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .recipe-date {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .recipe-svg-wrap {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .recipe-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .recipe-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .recipe-specs { grid-template-columns: 1fr; }
+    }
+
+    .recipe-spec {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .recipe-spec-k {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .recipe-spec-v {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .recipe-steps {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .recipe-steps li { margin-bottom: 6px; }
+
+    .recipe-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .recipe-table th,
+    .recipe-table td {
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .recipe-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .recipe-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border-left: 2px solid var(--ink);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+    }
   </style>
 </head>
 <body>
@@ -684,6 +815,9 @@
         </button>
         <button class="tab" data-tab="traffic" type="button">
           Trafikk <span class="tab-count" id="countTraffic">0</span>
+        </button>
+        <button class="tab" data-tab="recipes" type="button">
+          Oppskrifter <span class="tab-count" id="countRecipes">4</span>
         </button>
       </div>
 
@@ -949,6 +1083,11 @@
         return;
       }
 
+      if (state.tab === 'recipes') {
+        renderRecipes();
+        return;
+      }
+
       const statuses = state.tab === 'orders' ? ORDER_STATUSES : INQUIRY_STATUSES;
       const filters = ['Alle', ...statuses];
       if (!filters.includes(state.filter)) state.filter = 'Alle';
@@ -1117,6 +1256,210 @@
           ${recentHtml}
         </div>
       `;
+    }
+
+    const RECIPES = [
+      {
+        id: 'vegghylle',
+        category: 'Hjem',
+        name: 'Vegghylle (etter mål)',
+        updated: 'Sist oppdatert 23.12.2026',
+        svg: `<svg viewBox="0 0 640 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Konstruksjonstegning vegghylle i heltre eik">
+          <!-- Panel 1: Forfra -->
+          <text x="105" y="16" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#1e1c1a" text-anchor="middle">1. FORFRA</text>
+          <rect x="44" y="30" width="16" height="210" rx="1" fill="#d8b98e" stroke="#1e1c1a" stroke-width="1.2"/>
+          <rect x="150" y="30" width="16" height="210" rx="1" fill="#d8b98e" stroke="#1e1c1a" stroke-width="1.2"/>
+          <!-- Ingen plugg øverst callout -->
+          <line x1="60" y1="38" x2="94" y2="38" stroke="#6e675f" stroke-width="0.9" stroke-dasharray="2 2"/>
+          <text x="98" y="41" font-family="Inter,sans-serif" font-size="9" fill="#6e675f">Ingen skrue/plugg øverst</text>
+          <!-- 3 L-hyller (baklist + hylleplate) -->
+          ${[66, 128, 190].map(y => `
+            <rect x="18" y="${y}" width="174" height="16" fill="#e2c69c" stroke="#1e1c1a" stroke-width="1.1"/>
+            <rect x="18" y="${y + 16}" width="174" height="9" fill="#c9a574" stroke="#1e1c1a" stroke-width="1.1"/>
+            <circle cx="52" cy="${y + 8}" r="3.2" fill="#b48a58" stroke="#8a6539" stroke-width="0.6"/>
+            <circle cx="158" cy="${y + 8}" r="3.2" fill="#b48a58" stroke="#8a6539" stroke-width="0.6"/>
+          `).join('')}
+          <text x="105" y="256" font-family="Inter,sans-serif" font-size="9.5" fill="#6e675f" text-anchor="middle">Planpussede eikeplugger (kun fargenyanse)</text>
+
+          <!-- Panel 2: Tverrsnitt (fra siden) -->
+          <text x="330" y="16" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#1e1c1a" text-anchor="middle">2. TVERRSNITT (SIDEVISNING)</text>
+          <!-- Vegg -->
+          <line x1="256" y1="28" x2="256" y2="238" stroke="#6e675f" stroke-width="1.5"/>
+          <text x="249" y="135" font-family="Inter,sans-serif" font-size="9" fill="#6e675f" transform="rotate(-90 249 135)" text-anchor="middle">VEGG</text>
+          <!-- Veggskinne med innfrest hektebeslag bak + spor foran -->
+          <path d="M256 36 H284 V120 H276 V136 H284 V224 H256 V196 H262 V174 H256 V84 H262 V62 H256 Z" fill="#d8b98e" stroke="#1e1c1a" stroke-width="1.2"/>
+          <!-- Innfrest hektebeslag (stål) -->
+          <rect x="256" y="62" width="5" height="22" fill="#57524c"/>
+          <rect x="256" y="174" width="5" height="22" fill="#57524c"/>
+          <!-- Veggskrue -->
+          <line x1="242" y1="70" x2="260" y2="70" stroke="#1e1c1a" stroke-width="1.6"/>
+          <circle cx="260" cy="70" r="2.2" fill="#1e1c1a"/>
+          <!-- L-hylle i spor + baklist -->
+          <rect x="276" y="120" width="128" height="16" fill="#c9a574" stroke="#1e1c1a" stroke-width="1.2"/>
+          <rect x="284" y="88" width="14" height="32" fill="#e2c69c" stroke="#1e1c1a" stroke-width="1.2"/>
+          <!-- Forsenket skrue + planpusset plugg -->
+          <line x1="264" y1="104" x2="291" y2="104" stroke="#1e1c1a" stroke-width="1.3" stroke-dasharray="3 1.5"/>
+          <rect x="292" y="100" width="6" height="8" fill="#b48a58" stroke="#8a6539" stroke-width="0.7"/>
+          <!-- Callouts -->
+          <text x="305" y="66" font-family="Inter,sans-serif" font-size="9.5" fill="#1e1c1a">Innfrest hektebeslag</text>
+          <line x1="263" y1="72" x2="302" y2="64" stroke="#6e675f" stroke-width="0.8"/>
+          <text x="305" y="107" font-family="Inter,sans-serif" font-size="9.5" fill="#1e1c1a">Forsenket skrue + planpusset plugg</text>
+          <text x="305" y="154" font-family="Inter,sans-serif" font-size="9.5" fill="#1e1c1a">Hylle hviler i frest spor i skinnen</text>
+          <line x1="280" y1="136" x2="302" y2="150" stroke="#6e675f" stroke-width="0.8"/>
+          <text x="330" y="256" font-family="Inter,sans-serif" font-size="9.5" fill="#6e675f" text-anchor="middle">Helt åpen på sidene · Ingen konsoller</text>
+
+          <!-- Panel 3: Bakside skinne -->
+          <text x="545" y="16" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#1e1c1a" text-anchor="middle">3. BAKSIDE AV SKINNE</text>
+          <rect x="526" y="34" width="38" height="202" rx="1" fill="#d8b98e" stroke="#1e1c1a" stroke-width="1.2"/>
+          <!-- Keyhole oppe -->
+          <rect x="537" y="54" width="16" height="34" rx="2" fill="#efeae1" stroke="#57524c" stroke-width="1.1"/>
+          <circle cx="545" cy="77" r="4.5" fill="#1e1c1a"/>
+          <rect x="543" y="61" width="4" height="14" rx="2" fill="#1e1c1a"/>
+          <!-- Keyhole nede -->
+          <rect x="537" y="176" width="16" height="34" rx="2" fill="#efeae1" stroke="#57524c" stroke-width="1.1"/>
+          <circle cx="545" cy="199" r="4.5" fill="#1e1c1a"/>
+          <rect x="543" y="183" width="4" height="14" rx="2" fill="#1e1c1a"/>
+          <!-- Pil opp -->
+          <line x1="582" y1="150" x2="582" y2="112" stroke="#1e1c1a" stroke-width="1.3"/>
+          <path d="M578 118 L582 110 L586 118" stroke="#1e1c1a" stroke-width="1.3" fill="none"/>
+          <text x="590" y="130" font-family="Inter,sans-serif" font-size="9.5" fill="#1e1c1a">Løftes</text>
+          <text x="590" y="142" font-family="Inter,sans-serif" font-size="9.5" fill="#1e1c1a">rett av</text>
+          <text x="545" y="256" font-family="Inter,sans-serif" font-size="9.5" fill="#6e675f" text-anchor="middle">2 innfreste nøkkelhull per skinne</text>
+        </svg>`,
+        specs: [
+          ['Mål (B × D × H)', 'Etter kundens mål (ikke låst)'],
+          ['Konstruksjon', '2 vertikale veggskinner + L-hyller (åpne sider)'],
+          ['Hylle mot skinne', 'Frest spor i skinne + skrue med planpusset eikeplugg'],
+          ['Veggfeste', 'Innfreste hektebeslag (nøkkelhull) bak — ingen toppskrue']
+        ],
+        steps: [
+          'Fres inn 2 hektebeslag / nøkkelhullsbeslag på baksiden av hver veggskinne (oppe og nede) slik at hele hyllen kan hektes rett av veggskruene. Ingen skruehull eller plugg øverst på forsiden av skinnene.',
+          'Fres spor i forsiden av veggskinnene i ønsket hyllehøyde slik at hylleplatene hviler rett i skinnene (gir høy bæreevne uten synlige konsoller).',
+          'Lim og fest baklisten i 90° mot hver hylleplate (L-profil).',
+          'Skru baklisten fast i veggskinnene med forsenket skrue, lim i eikeplugg i samme treslag og puss helt plant med overflaten — pluggen synes kun som en diskret farge-/årringforskjell.'
+        ],
+        note: 'Eksakte kappmål legges inn her så snart kunden bekrefter bredde, dybde, høyde og platetykkelse.'
+      },
+      {
+        id: 'sveveramme',
+        category: 'Hjem',
+        name: 'Sveveramme',
+        updated: 'Sist oppdatert 19.12.2026',
+        specs: [
+          ['Hjørner', '45° gjæret'],
+          ['Synlig profil', '10 mm'],
+          ['Skyggefuge (valg)', '0,2 cm · 0,5 cm (standard) · 1,0 cm · 1,5 cm'],
+          ['Mål', 'Lages etter oppgitte lerretsmål (B × H × D)']
+        ],
+        steps: [
+          'Kapp 4 rammeemner i 45° gjæring basert på kundens lerretsmål + 2 × valgt skyggefuge.',
+          'Lim hjørnene i 90° og puss alle kanter rene.'
+        ],
+        note: 'Kun bekreftede nettside-spesifikasjoner er oppført. Send egne listemål hvis du vil ha eksakt kappformel her.'
+      },
+      {
+        id: 'bernie',
+        category: 'Barn',
+        name: 'Gyngehesten Bernie',
+        updated: 'Sist oppdatert 21.12.2026',
+        svg: `<svg viewBox="0 0 640 165" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kappeguide rundstokk bein Gyngehesten Bernie">
+          <text x="320" y="16" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#1e1c1a" text-anchor="middle">KAPPING AV BEIN (Ø 34 mm RUNDSTOKK · HØYDE 17 CM)</text>
+          <!-- Rundstokk -->
+          <path d="M90 55 L465 55 L485 110 L110 110 Z" fill="#e2c69c" stroke="#1e1c1a" stroke-width="1.3"/>
+          <!-- Blyantstrek øverst -->
+          <line x1="90" y1="55" x2="465" y2="55" stroke="#9e2a2b" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <text x="278" y="45" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#9e2a2b" text-anchor="middle">Blyantstrek rett opp (ikke rull mellom Kapp 1 og Kapp 2)</text>
+          <!-- Mållinje langs toppen -->
+          <line x1="90" y1="128" x2="465" y2="128" stroke="#1e1c1a" stroke-width="1"/>
+          <line x1="90" y1="122" x2="90" y2="134" stroke="#1e1c1a" stroke-width="1"/>
+          <line x1="465" y1="122" x2="465" y2="134" stroke="#1e1c1a" stroke-width="1"/>
+          <text x="278" y="145" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#1e1c1a" text-anchor="middle">Mål langs blyantstrek: Forbein 17,4 cm · Bakbein 17,5 cm (bein til venstre for blad)</text>
+          <!-- Kapp 1 & 2 labels -->
+          <text x="58" y="80" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#1e1c1a" text-anchor="middle">KAPP 1</text>
+          <text x="58" y="94" font-family="Inter,sans-serif" font-size="9" fill="#6e675f" text-anchor="middle">Bunn (0° hell.)</text>
+          <text x="556" y="80" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#1e1c1a" text-anchor="middle">KAPP 2</text>
+          <text x="556" y="94" font-family="Inter,sans-serif" font-size="9" fill="#6e675f" text-anchor="middle">Topp (10° hell. V)</text>
+        </svg>`,
+        specs: [
+          ['Utvendige mål (L×B×H)', '88 × 32 × 54 cm'],
+          ['Avstand tverrplate → sete', '17 cm (oppgitt)'],
+          ['Rundstokk bein', 'Ø 34 mm (oppgitt)'],
+          ['Råemne per bein', 'Ca. 21 cm før vinkelkapp']
+        ],
+        tableHtml: `
+          <table class="recipe-table">
+            <thead>
+              <tr><th>Bein</th><th>Toppstrek*</th><th>Kapp 1 (bunn)</th><th>Kapp 2 (topp)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Forbein A</strong></td><td>17,4 cm</td><td>Gjæring 18° V · Hell. 0°</td><td>Gjæring 14° V · Hell. 10° V</td></tr>
+              <tr><td><strong>Forbein B</strong></td><td>17,4 cm</td><td>Gjæring 18° H · Hell. 0°</td><td>Gjæring 14° H · Hell. 10° V</td></tr>
+              <tr><td><strong>Bakbein A</strong></td><td>17,5 cm</td><td>Gjæring 12,5° V · Hell. 0°</td><td>Gjæring 14° V · Hell. 10° V</td></tr>
+              <tr><td><strong>Bakbein B</strong></td><td>17,5 cm</td><td>Gjæring 12,5° H · Hell. 0°</td><td>Gjæring 14° H · Hell. 10° V</td></tr>
+            </tbody>
+          </table>`,
+        steps: [
+          'Tegn rett blyantstrek langs toppen av hver Ø 34 mm rundstokk og klem fast med sagklemme.',
+          'Ta Kapp 1 (bunn mot skråstilt tverrplate) med helling 0°.',
+          'Mål av langs blyantstreken på toppen (*17,4 cm foran / 17,5 cm bak når beinet ligger til venstre for bladet; 18,0 / 18,1 cm hvis til høyre), uten å rulle stokken.',
+          'Still helling til 10° venstre og ta Kapp 2 (topp mot flatt sete).'
+        ],
+        note: 'Vinklene er beregnet fra dine målebilder (17 cm høyde, ~10° tverrplatehelling). Øvrige mål på meier/sete/hode er ikke oppgitt ennå.'
+      },
+      {
+        id: 'lotta',
+        category: 'Barn',
+        name: 'Kjøkkenhjelperen Lotta',
+        updated: 'Sist oppdatert 19.12.2026',
+        specs: [
+          ['Utvendige mål (B×D×H)', '42 × 44 × 90 cm'],
+          ['Materialvalg', 'Furukryssfinér · Heltre furu · Heltre eik']
+        ],
+        note: 'Detaljerte kappmål er ikke oppgitt ennå — send målene dine når du vil legge inn komplett kuttliste her.'
+      }
+    ];
+
+    function renderRecipes() {
+      const cats = ['Alle', 'Barn', 'Hjem'];
+      if (!cats.includes(state.filter)) state.filter = 'Alle';
+      $('filterBar').innerHTML = cats.map(c =>
+        `<button class="pill ${c === state.filter ? 'active' : ''}" data-filter="${esc(c)}" type="button">${esc(c)}</button>`
+      ).join('');
+
+      const shownCats = state.filter === 'Alle' ? ['Hjem', 'Barn'] : [state.filter];
+      const parts = [];
+      shownCats.forEach(cat => {
+        const list = RECIPES.filter(r => r.category === cat);
+        if (!list.length) return;
+        parts.push(`<div class="recipe-cat-title">${esc(cat)}</div>`);
+        list.forEach(r => {
+          const specsHtml = r.specs && r.specs.length
+            ? `<div class="recipe-specs">${r.specs.map(([k, v]) => `
+                <div class="recipe-spec">
+                  <div class="recipe-spec-k">${esc(k)}</div>
+                  <div class="recipe-spec-v">${esc(v)}</div>
+                </div>`).join('')}</div>`
+            : '';
+          const stepsHtml = r.steps && r.steps.length
+            ? `<ol class="recipe-steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
+            : '';
+          parts.push(`
+            <article class="recipe-card">
+              <div class="recipe-head">
+                <h2 class="recipe-title">${esc(r.name)}</h2>
+                <span class="recipe-date">${esc(r.updated)}</span>
+              </div>
+              ${r.svg ? `<div class="recipe-svg-wrap">${r.svg}</div>` : ''}
+              ${specsHtml}
+              ${r.tableHtml || ''}
+              ${stepsHtml}
+              ${r.note ? `<div class="recipe-note">${esc(r.note)}</div>` : ''}
+            </article>
+          `);
+        });
+      });
+
+      $('listEl').innerHTML = parts.join('');
     }
 
     // Events
