@@ -1,7 +1,7 @@
 const WOODS_FURNITURE = [
   { group: 'Finér', name: 'Furukryssfinér', key: 'finer', delta: 0, color: '#DFCAA8', filter: 'none' },
-  { group: 'Heltre', name: 'Furu', key: 'furu', delta: 0, color: '#E8D5B7', filter: 'saturate(1.06) brightness(1.02)' },
-  { group: 'Heltre', name: 'Eik', key: 'eik', delta: 1000, color: '#C8A87E', filter: 'sepia(0.24) saturate(1.15) brightness(0.92)' }
+  { group: 'Finér', name: 'Finert eik', key: 'eik', delta: 1000, color: '#C8A87E', filter: 'sepia(0.24) saturate(1.15) brightness(0.92)' },
+  { group: 'Heltre', name: 'Furu', key: 'furu', delta: 0, color: '#E8D5B7', filter: 'saturate(1.06) brightness(1.02)' }
 ];
 
 const WOODS_SOLID = [
